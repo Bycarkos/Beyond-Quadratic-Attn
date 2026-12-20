@@ -1,11 +1,14 @@
 """Discrete ViT variants using SSOG token mixing and no ODE solver."""
 
+from functools import partial
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 import models.layers as layers
-from models.SSOGViT import BaseModelOutput, SSOGAttention
+from models.SSOGViT import BaseModelOutput, CenterNorm, SSOGAttention
+from models.token_mixers import TOKEN_MIXERS
 
 
 class DiscreteSSOGBlock(nn.Module):
@@ -13,20 +16,29 @@ class DiscreteSSOGBlock(nn.Module):
 
     def __init__(self, dim, num_heads, grid_size, mlp_ratio, num_atoms,
                  lookat, sigma_floor, max_offset, cold_init, proj_drop, mlp_drop,
-                 capture_attention, num_special_tokens=0):
+                 capture_attention, num_special_tokens=0, mixer="ssog",
+                 legacy_layout=False):
         super().__init__()
         self.num_special_tokens = num_special_tokens
-        self.norm_attn = nn.LayerNorm(dim, eps=1e-6)
-        self.attn = SSOGAttention(
-            dim=dim, num_heads=num_heads, grid_h=grid_size, grid_w=grid_size,
-            num_atoms=num_atoms, lookat=lookat, sigma_floor=sigma_floor,
-            max_offset=max_offset, cold_init=cold_init, proj_drop=proj_drop,
-            has_cls_token=num_special_tokens > 0,
-            capture_attention=capture_attention,
-        )
-        self.norm_mlp = nn.LayerNorm(dim, eps=1e-6)
+        norm = CenterNorm if legacy_layout else partial(nn.LayerNorm, eps=1e-6)
+        self.norm_attn = norm(dim)
+        if mixer == "ssog":
+            self.attn = SSOGAttention(
+                dim=dim, num_heads=num_heads, grid_h=grid_size, grid_w=grid_size,
+                num_atoms=num_atoms, lookat=lookat, sigma_floor=sigma_floor,
+                max_offset=max_offset, cold_init=cold_init, proj_drop=proj_drop,
+                has_cls_token=num_special_tokens > 0,
+                capture_attention=capture_attention,
+            )
+        elif num_special_tokens:
+            raise ValueError(f"mixer {mixer!r} supports patch tokens only")
+        else:
+            self.attn = TOKEN_MIXERS[mixer](
+                dim=dim, num_heads=num_heads, grid_h=grid_size, grid_w=grid_size, proj_drop=proj_drop)
+        self.norm_mlp = norm(dim)
         self.mlp = layers.MLP(dim, int(dim * mlp_ratio), drop=mlp_drop)
-        self.mlp.act = nn.GELU()
+        if not legacy_layout:
+            self.mlp.act = nn.GELU()
 
     def _mix(self, normalized):
         if self.num_special_tokens != 2:
@@ -53,13 +65,16 @@ class DiscreteSSOG_ViT(nn.Module):
     The default is the established patch-only discrete model. ``recurrent``
     shares one block across ``depth`` function evaluations for bViT matching.
     ``distilled`` adds DeiT-style CLS/DIST tokens and two classifier heads.
+    ``mixer`` replaces SSOG by another token mixer (models/token_mixers.py).
+    ``legacy_layout`` builds the layout of the first discrete runs: CenterNorm,
+    ELU MLPs and a LayerNorm+Linear head instead of the final LayerNorm.
     """
 
     def __init__(self, img_size, patch_size, dim, num_heads, depth=12,
                  mlp_ratio=4.0, num_classes=100, num_atoms=4, lookat=False,
                  sigma_floor=0.25, max_offset=7.0, cold_init=True,
                  proj_drop=0.0, mlp_drop=0.0, capture_attention=False,
-                 recurrent=False, distilled=False):
+                 recurrent=False, distilled=False, mixer="ssog", legacy_layout=False):
         super().__init__()
         if depth < 1:
             raise ValueError("depth must be at least 1.")
@@ -81,11 +96,16 @@ class DiscreteSSOG_ViT(nn.Module):
             DiscreteSSOGBlock(
                 dim, num_heads, img_size // patch_size, mlp_ratio, num_atoms,
                 lookat, sigma_floor, max_offset, cold_init, proj_drop, mlp_drop,
-                capture_attention, self.num_special_tokens,
+                capture_attention, self.num_special_tokens, mixer, legacy_layout,
             ) for _ in range(block_count)
         ])
-        self.final_norm = nn.LayerNorm(dim, eps=1e-6)
-        self.classifier = nn.Linear(dim, num_classes)
+        if legacy_layout:
+            self.final_norm = nn.Identity()
+            self.classifier = nn.Sequential(nn.LayerNorm(dim), nn.Linear(dim, num_classes))
+        else:
+            self.final_norm = nn.LayerNorm(dim, eps=1e-6)
+            self.classifier = nn.Linear(dim, num_classes)
+        head = self.classifier[-1] if legacy_layout else self.classifier
         self.distillation_head = nn.Linear(dim, num_classes) if distilled else None
         self.apply(self._init_weights)
         with torch.no_grad():
@@ -93,7 +113,7 @@ class DiscreteSSOG_ViT(nn.Module):
             if distilled:
                 nn.init.trunc_normal_(self.special_tokens, std=0.02)
                 nn.init.trunc_normal_(self.special_pos_embed, std=0.02)
-            nn.init.trunc_normal_(self.classifier.weight, std=0.02)
+            nn.init.trunc_normal_(head.weight, std=0.02)
             if self.distillation_head is not None:
                 nn.init.trunc_normal_(self.distillation_head.weight, std=0.02)
             for block in self.blocks:
@@ -112,7 +132,7 @@ class DiscreteSSOG_ViT(nn.Module):
             nn.init.trunc_normal_(module.weight, std=0.02)
             if module.bias is not None:
                 nn.init.zeros_(module.bias)
-        elif isinstance(module, nn.LayerNorm):
+        elif isinstance(module, (nn.LayerNorm, CenterNorm)):
             nn.init.ones_(module.weight)
             nn.init.zeros_(module.bias)
 
@@ -137,7 +157,7 @@ class DiscreteSSOG_ViT(nn.Module):
         # NFE steps. Steered (lookat=True) kernels depend on the tokens and
         # must still be recomputed at every step, so this is skipped then.
         cached_kernel_attn = None
-        if self.recurrent and not blocks[0].attn.lookat:
+        if self.recurrent and isinstance(blocks[0].attn, SSOGAttention) and not blocks[0].attn.lookat:
             cached_kernel_attn = blocks[0].attn
             cached_kernel_attn.set_fixed_kernel_override(
                 cached_kernel_attn._compute_fixed_kernel(

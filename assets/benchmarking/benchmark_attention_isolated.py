@@ -43,14 +43,13 @@ def measure(module: nn.Module, x: torch.Tensor, is_ssog: bool) -> float:
     return torch.cuda.max_memory_allocated() / (1024 ** 2)
 
 
-def main():
+def run(resolutions=RESOLUTIONS) -> list[dict]:
+    """One row per resolution: tokens, peak MiB of SSoG and of the fused dense module, and their ratio."""
     device = torch.device("cuda")
-    print(f"{'N':>6} {'tokens':>7} {'ssog_mem_mib':>13} {'dense_mem_mib':>14} {'ssog/dense':>11}")
-
-    for resolution in RESOLUTIONS:
+    rows = []
+    for resolution in resolutions:
         grid_h = grid_w = grid_size(resolution)
-        num_patches = grid_h * grid_w
-        num_tokens = num_patches + 1  # + CLS
+        num_tokens = grid_h * grid_w + 1  # + CLS
 
         x = torch.randn(BATCH, num_tokens, DIM, device=device, dtype=torch.float16)
 
@@ -66,11 +65,19 @@ def main():
 
         ssog_mem = measure(ssog, x, is_ssog=True)
         dense_mem = measure(dense, x, is_ssog=False)
-
-        print(f"{resolution:>6} {num_tokens:>7} {ssog_mem:>13.2f} {dense_mem:>14.2f} {ssog_mem / dense_mem:>11.3f}")
+        rows.append(dict(resolution=resolution, tokens=num_tokens, ssog_mib=ssog_mem, dense_mib=dense_mem,
+                         ratio=ssog_mem / dense_mem))
 
         del ssog, dense, x
         torch.cuda.empty_cache()
+    return rows
+
+
+def main():
+    print(f"{'N':>6} {'tokens':>7} {'ssog_mem_mib':>13} {'dense_mem_mib':>14} {'ssog/dense':>11}")
+    for row in run():
+        print(f"{row['resolution']:>6} {row['tokens']:>7} {row['ssog_mib']:>13.2f} {row['dense_mib']:>14.2f} "
+              f"{row['ratio']:>11.3f}")
 
 
 if __name__ == "__main__":

@@ -8,4 +8,5 @@ setup:
     name: cifar100-fixed-r8-nfe12
 modeling:
   inputs:
+    legacy_layout: true
     num_atoms: 8

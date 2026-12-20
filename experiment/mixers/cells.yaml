@@ -1,0 +1,23 @@
+table: tab:mixers
+columns: [acc1, params]
+cells:
+  dense:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth12_ep200.yaml
+    wandb: q0tbd61f
+    paper: {acc1: 71.21}
+  linear:
+    family: discrete
+    config: ssog/discrete/cifar100/linear_dim768_h12_depth12_ep200.yaml
+    wandb: byrk4lka
+    paper: {acc1: 77.66}
+  sepconv:
+    family: discrete
+    config: ssog/discrete/cifar100/sepconv_dim768_h12_depth12_ep200.yaml
+    wandb: nfw1oh1o
+    paper: {acc1: 81.06}
+  ssog:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim768_h12_r4_depth12_ep200.yaml
+    wandb: k1hp55iv
+    paper: {acc1: 81.05}

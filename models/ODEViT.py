@@ -280,6 +280,7 @@ class ODE_ViT(nn.Module):
         num_classes: int = 10,
         return_error_upper_bound: bool = True,
         capture_attention: bool = True,
+        use_custom_euler_loop: bool = False,
     ):
 
         super().__init__()
@@ -318,6 +319,7 @@ class ODE_ViT(nn.Module):
         self.solver = solver
 
         self.regularize = regularize
+        self.use_custom_euler_loop = use_custom_euler_loop
 
         self.patch_embeddings = layers.ViTEmbed(
             img_size=img_size, patch_size=patch_size, in_chans=3, dim=dim
@@ -525,6 +527,15 @@ class ODE_ViT(nn.Module):
 
         return bound
 
+    def _euler_rollout(self, y0: torch.Tensor, t_grid: torch.Tensor) -> torch.Tensor:
+        """Fixed-step explicit Euler on t_grid, the same map as odeint(..., method="euler") (see
+        SSOG_ViT._euler_rollout); returns every state, stacked."""
+        solution = [y0]
+        for k in range(t_grid.shape[0] - 1):
+            y = solution[-1]
+            solution.append(y + (t_grid[k + 1] - t_grid[k]) * self.integrator(t_grid[k], y))
+        return torch.stack(solution, dim=0)
+
     def forward(
         self,
         pixel_values: torch.Tensor,
@@ -554,9 +565,11 @@ class ODE_ViT(nn.Module):
             t_grid = t_grid
 
         self.equation._prepare_control(tokens)
-        out = odeint(
-            self.integrator, tokens, t=t_grid.to(tokens.device), method=self.solver, rtol=5e-1, atol=5e-1
-        )
+        t_grid = t_grid.to(tokens.device)
+        if self.use_custom_euler_loop and self.solver == "euler":
+            out = self._euler_rollout(tokens, t_grid)
+        else:
+            out = odeint(self.integrator, tokens, t=t_grid, method=self.solver, rtol=5e-1, atol=5e-1)
 
         output = {
             "hidden_states": out,

@@ -10,3 +10,6 @@ setup:
     recover_from_checkpoint: false
   wandb:
     name: cifar100-discrete-dim768-h12-r4-depth12-seed42
+modeling:
+  inputs:
+    legacy_layout: true

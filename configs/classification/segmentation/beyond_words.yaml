@@ -1,0 +1,29 @@
+# @package _global_
+# Beyond Words, 7 classes, 36 epochs; 15% of the training pages for validation, the official validation split
+# (712 pages) as test set.
+defaults:
+  - /segmentation/base@_global_
+  - _self_
+setup:
+  experiment:
+    epochs: 36
+    accumulation_steps: 2
+  scheduler:
+    warmup_epochs: 1
+  wandb:
+    project: SSOG-Layout
+    group: bw-segmentation-${modeling.inputs.img_size}
+    name: bw-segmentation-${run}-img${modeling.inputs.img_size}
+data:
+  dataset:
+    name: biglam/loc_beyond_words
+    dataset_path: ~/beyond_words
+    num_classes: 7
+  collator:
+    train: {batch_size: 4}
+    val: {batch_size: 4}
+modeling:
+  inputs:
+    img_size: 1024
+  checkpoint_path: ~/checkpoints/SSOG-Layout/${setup.wandb.name}
+  checkpoint_name: ${setup.wandb.name}

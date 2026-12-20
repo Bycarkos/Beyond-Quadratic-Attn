@@ -1,0 +1,140 @@
+{
+  "gpu": "NVIDIA A40",
+  "torch": "2.12.0+cu132",
+  "images": 64,
+  "resolution": 224,
+  "weights": "random, seed 0 (identical across the variants of a model)",
+  "odevit_base_dense": {
+    "backend_math": {
+      "max_abs_diff": 0.0009765625,
+      "reference_max_abs": 1.5107421875,
+      "top1_agreement": 1.0
+    },
+    "backend_flash": {
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 1.5107421875,
+      "top1_agreement": 1.0
+    },
+    "backend_efficient": {
+      "max_abs_diff": 0.0009765625,
+      "reference_max_abs": 1.5107421875,
+      "top1_agreement": 1.0
+    },
+    "kernels_default": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "kernels_math": [
+      "math",
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>"
+    ],
+    "kernels_flash": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "final_state_rollout": {
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 1.5107421875,
+      "top1_agreement": 1.0
+    },
+    "compiled": {
+      "max_abs_diff": 0.0009765625,
+      "reference_max_abs": 1.5107421875,
+      "top1_agreement": 1.0
+    }
+  },
+  "odevit_base_ssog": {
+    "final_state_rollout": {
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 1.3232421875,
+      "top1_agreement": 1.0
+    },
+    "compiled": {
+      "max_abs_diff": 0.00146484375,
+      "reference_max_abs": 1.3232421875,
+      "top1_agreement": 1.0
+    }
+  },
+  "vit_base_dense": {
+    "backend_math": {
+      "max_abs_diff": 0.00244140625,
+      "reference_max_abs": 1.931640625,
+      "top1_agreement": 1.0
+    },
+    "backend_flash": {
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 1.931640625,
+      "top1_agreement": 1.0
+    },
+    "backend_efficient": {
+      "max_abs_diff": 0.00244140625,
+      "reference_max_abs": 1.931640625,
+      "top1_agreement": 1.0
+    },
+    "kernels_default": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "kernels_math": [
+      "math",
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>"
+    ],
+    "kernels_flash": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "compiled": {
+      "max_abs_diff": 0.0029296875,
+      "reference_max_abs": 1.931640625,
+      "top1_agreement": 1.0
+    }
+  },
+  "vit_base_ssog": {
+    "compiled": {
+      "max_abs_diff": 0.0001220703125,
+      "reference_max_abs": 0.1634521484375,
+      "top1_agreement": 1.0
+    }
+  },
+  "bvit_base_dense": {
+    "backend_math": {
+      "max_abs_diff": 0.001953125,
+      "reference_max_abs": 2.314453125,
+      "top1_agreement": 1.0
+    },
+    "backend_flash": {
+      "max_abs_diff": 0.0,
+      "reference_max_abs": 2.314453125,
+      "top1_agreement": 1.0
+    },
+    "backend_efficient": {
+      "max_abs_diff": 0.001953125,
+      "reference_max_abs": 2.314453125,
+      "top1_agreement": 1.0
+    },
+    "kernels_default": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "kernels_math": [
+      "math",
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>"
+    ],
+    "kernels_flash": [
+      "flash",
+      "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, false, false"
+    ],
+    "compiled": {
+      "max_abs_diff": 0.001953125,
+      "reference_max_abs": 2.314453125,
+      "top1_agreement": 1.0
+    }
+  },
+  "bvit_base_ssog": {
+    "compiled": {
+      "max_abs_diff": 0.0001220703125,
+      "reference_max_abs": 0.1959228515625,
+      "top1_agreement": 1.0
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/discrete_dense@_global_
+  - /segmentation/ade20k/base@_global_
+  - _self_
+modeling:
+  checkpoint_name: frozen_dense_224
+  inputs:
+    img_size: 224

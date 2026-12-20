@@ -32,4 +32,6 @@ data:
       batch_size: 256
     val:
       batch_size: 256
-
+modeling:
+  inputs:
+    legacy_layout: true

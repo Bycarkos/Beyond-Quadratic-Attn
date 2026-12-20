@@ -12,4 +12,5 @@ setup:
     resume: must
 modeling:
   inputs:
+    legacy_layout: true
     lookat: true

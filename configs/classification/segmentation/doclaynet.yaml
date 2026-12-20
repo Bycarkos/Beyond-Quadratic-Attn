@@ -1,0 +1,20 @@
+# @package _global_
+# DocLayNet v1.2, 11 classes, 512 x 512, 12 epochs; best validation epoch (val/mIoU).
+defaults:
+  - /segmentation/base@_global_
+  - _self_
+setup:
+  wandb:
+    project: SSOG-Documents
+    group: doclaynet-segmentation-${modeling.inputs.img_size}
+    name: doclaynet-segmentation-${run}-img${modeling.inputs.img_size}
+data:
+  dataset:
+    name: docling-project/DocLayNet-v1.2
+    dataset_path: ~/doclaynet
+    num_classes: 11
+modeling:
+  inputs:
+    img_size: 512
+  checkpoint_path: ~/checkpoints/SSOG-Documents/doclaynet-segmentation/${setup.wandb.name}
+  checkpoint_name: ${setup.wandb.name}

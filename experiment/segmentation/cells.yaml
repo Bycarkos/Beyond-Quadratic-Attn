@@ -1,0 +1,38 @@
+table: tab:segmentation
+# The paper's fine-tuned dense, fixed and steered (gate -1) weights are released; the other cells train in
+# about 1 h (frozen) to 10 h (fine-tuned) on one A40.
+cells:
+  frozen_dense_224:
+    config: segmentation/ade20k/frozen_dense_224.yaml
+    paper: {miou: 26.3, pixel_acc: 67.8}
+  frozen_ssog_224:
+    config: segmentation/ade20k/frozen_ssog_224.yaml
+    paper: {miou: 18.6, pixel_acc: 54.1}
+  frozen_dense:
+    config: segmentation/ade20k/frozen_dense.yaml
+    paper: {miou: 28.3, pixel_acc: 70.1}
+  frozen_ssog:
+    config: segmentation/ade20k/frozen_ssog.yaml
+    paper: {miou: 19.7, pixel_acc: 56.4}
+  frozen_ssog_rescaled:
+    config: segmentation/ade20k/frozen_ssog_rescaled.yaml
+    paper: {miou: 18.3, pixel_acc: 57.3}
+  finetune_dense:
+    config: segmentation/ade20k/finetune_dense.yaml
+    paper: {miou: 41.1, pixel_acc: 80.2}
+  finetune_fixed:
+    config: segmentation/ade20k/finetune_fixed.yaml
+    paper: {miou: 38.5, pixel_acc: 78.2}
+  finetune_steered_gate-8:
+    config: segmentation/ade20k/finetune_steered_gate-8.yaml
+    paper: {miou: 38.1, pixel_acc: 78.2}
+  finetune_steered_gate-4:
+    config: segmentation/ade20k/finetune_steered_gate-4.yaml
+    paper: {miou: 38.5, pixel_acc: 78.4}
+  finetune_steered_gate-2:
+    config: segmentation/ade20k/finetune_steered_gate-2.yaml
+    paper: {miou: 40.2, pixel_acc: 79.1}
+  finetune_steered_gate-1:
+    config: segmentation/ade20k/finetune_steered_gate-1.yaml
+    paper: {miou: 40.8, pixel_acc: 79.4}
+    checkpoint: ~/checkpoints/SSOG-Paper/ade20k-finetune/finetune_steered_warm_gate-1.pt

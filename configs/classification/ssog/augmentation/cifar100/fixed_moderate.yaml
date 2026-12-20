@@ -33,3 +33,6 @@ data:
       pin_memory: true
       num_workers: 4
       drop_last: true
+modeling:
+  inputs:
+    legacy_layout: true

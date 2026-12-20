@@ -1,0 +1,51 @@
+table: tab:mha-capacity
+columns: [params, acc1, acc3, acc5]
+cells:
+  discrete_heads_6:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h6_depth12.yaml
+    paper: {params: 85.9, acc1: 75.74, acc3: 87.83, acc5: 90.93}
+  discrete_heads_12:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth12.yaml
+    paper: {params: 85.9, acc1: 75.09, acc3: 87.17, acc5: 90.45}
+  discrete_heads_24:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h24_depth12.yaml
+    paper: {params: 85.9, acc1: 74.3, acc3: 86.26, acc5: 89.72}
+  discrete_depth_6:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth6.yaml
+    paper: {params: 43.3, acc1: 70.82, acc3: 84.53, acc5: 89.11}
+  discrete_depth_8:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth8.yaml
+    paper: {params: 57.5, acc1: 72.78, acc3: 85.66, acc5: 89.5}
+  discrete_depth_12:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth12.yaml
+    paper: {params: 85.9, acc1: 75.09, acc3: 87.17, acc5: 90.45}
+  looped_heads_6:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h6_steps12.yaml
+    paper: {params: 7.9, acc1: 73.4, acc3: 85.58, acc5: 89.02}
+  looped_heads_12:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps12.yaml
+    paper: {params: 7.9, acc1: 72.3, acc3: 85.25, acc5: 88.71}
+  looped_heads_24:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h24_steps12.yaml
+    paper: {params: 7.9, acc1: 70.85, acc3: 83.25, acc5: 87.07}
+  looped_depth_6:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps6.yaml
+    paper: {params: 7.9, acc1: 69.33, acc3: 83.7, acc5: 88.18}
+  looped_depth_8:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps8.yaml
+    paper: {params: 7.9, acc1: 71.57, acc3: 84.98, acc5: 88.82}
+  looped_depth_12:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps12.yaml
+    paper: {params: 7.9, acc1: 72.3, acc3: 85.25, acc5: 88.71}

@@ -14,7 +14,6 @@ images per second and peak allocated memory.
 **Run**
 
 ```bash
-sbatch scripts/supervised/benchmarking/benchmark_efficiency_resolution.sh configs/benchmarks/efficiency_vit_ssog_isolated.yaml
 python -m assets.benchmarking.benchmark_efficiency_resolution --config configs/benchmarks/efficiency_vit_ssog_isolated.yaml
 ```
 
@@ -24,9 +23,9 @@ python -m assets.benchmarking.benchmark_efficiency_resolution --config configs/b
 | `--output-dir` | the config's `output.directory` | |
 | `--models`, `--resolutions`, `--batch-sizes` | from the config | override a subset |
 
-**Important:** measure one model per process. The paper uses the six
-`configs/benchmarks/efficiency_{odevit,vit,bvit}_{dense,ssog}_isolated.yaml`
-configs, one job each. Benchmarking several models in one process
+**Important:** measure one model per process. `experiment/efficiency/benchmark.py` runs the
+`configs/benchmarks/efficiency_*_isolated.yaml` configs one process each, for every kernel variant
+(`assets/plotting/efficiency_sources.py`). Benchmarking several models in one process
 contaminated memory and throughput readings in an earlier sweep.
 
 **Writes** `resolution_scaling.csv` and `.json` in the output directory
@@ -36,8 +35,7 @@ contaminated memory and throughput readings in an earlier sweep.
 **Expected results:** about 15–30 minutes per isolated config on one A40
 (six resolutions × seven batch sizes). The resulting CSVs feed
 `plotting/plot_efficiency_delta_by_resolution.py`,
-`plotting/plot_efficiency_dual_axis*.py` and
-`tables/generate_delta_by_resolution_table.py`.
+`plotting/plot_efficiency_dual_axis*.py` and `experiment/efficiency/infer.py`.
 
 ## count_flops.py
 
@@ -80,46 +78,22 @@ python -m assets.benchmarking.benchmark_attention_isolated
 kernel at batch 8 (the finding behind the paper's operator-level memory
 appendix).
 
-## benchmark_euler_rollout.py
+## benchmark_mixers_isolated.py
 
-Compares the hand-written fixed-step Euler loop of `SSOG_ViT` with
-`torchdiffeq.odeint(..., method="euler")`: first a correctness check (same
-logits, hidden states and gradients), then forward/backward timing.
-
-```bash
-sbatch scripts/supervised/benchmarking/benchmark_euler_rollout.sh
-python -m assets.benchmarking.benchmark_euler_rollout --batch-size 64 --steps 20
-```
-
-Options: `--dim --heads --atoms --num-eval-steps --img-size --patch-size
---batch-size --num-classes --steps --warmup` (defaults: the dim768 CIFAR-100
-model). Prints the check result and timings; writes nothing.
-
-## benchmark_fixed_kernel_cache.py
-
-Checks and times two `SSOG_ViT` optimizations: computing the fixed kernel once
-per forward pass instead of once per ODE step, and batching the time
-conditioning (TimeFiLM) over the whole time grid.
+Parameters, forward FLOPs, peak memory and latency of each token mixer alone (dense attention, fixed SSoG, linear
+attention, and the separable convolution as cuDNN and as Toeplitz products) at D = 768, H = 12, for the mixers
+table. Run by `experiment/mixers/infer.py`.
 
 ```bash
-python -m assets.benchmarking.benchmark_fixed_kernel_cache --batch-size 64
+python -m assets.benchmarking.benchmark_mixers_isolated
 ```
 
-Same options as `benchmark_euler_rollout.py`. Prints results; writes nothing.
-This script has no Slurm launcher.
+## check_attention_backends.py
 
-## audit_ssog_apply_bottleneck.py
-
-Profiles where forward and backward time goes inside fixed `SSOG_ViT`, to decide
-whether a fused kernel for the Gaussian "apply" step is worth writing. It only
-wraps methods of one throwaway model instance with timers; no code is modified.
+Checks that every variant of the kernel-fairness benchmark computes the same function: dense attention under each
+SDPA backend and `torch.compile`, SSoG eager and compiled, and the stock against the final-state Euler rollout of the
+continuous models. Prints the max logit difference and top-1 agreement against the default variant.
 
 ```bash
-sbatch scripts/supervised/benchmarking/audit_ssog_apply_bottleneck.sh --profile
-python -m assets.benchmarking.audit_ssog_apply_bottleneck --batch-size 64 --profile
+python -m assets.benchmarking.check_attention_backends
 ```
-
-Options as above, plus `--profile`, `--profile-regions`, `--trace-path`
-(default `ssog_trace.json`) and `--regions-trace-path`. Prints a time
-breakdown; with `--profile` it also writes Chrome traces (open them in
-`chrome://tracing` or Perfetto).

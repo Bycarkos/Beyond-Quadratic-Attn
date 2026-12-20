@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /ssog/baselines/imagenet/vit_b16_resume_raw_lr2e4@_global_
+  - _self_
+setup:
+  experiment:
+    pretrained_checkpoint_path: ~/checkpoints/SSOG-Paper/imagenet1k-matched-baselines/imagenet-vit-b16-depth12-raw-resume-lr2e4-seed42/286-imagenet-vit-b16-depth12-raw-resume-lr2e4-seed42.pt.ckpt
+modeling:
+  family: dense_discrete

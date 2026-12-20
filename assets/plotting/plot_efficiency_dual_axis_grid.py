@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Grid version of plot_efficiency_dual_axis.py: one dual-axis
-throughput/memory-vs-resolution panel per (batch size, family) pair, all in
-a single figure (rows = batch size, columns = family) for the appendix.
+throughput/memory-vs-resolution panel per (family, batch size) pair, all in
+a single figure (rows = family, columns = batch size) for the appendix.
+
+    python -m assets.plotting.plot_efficiency_dual_axis_grid [--results DIR] [--output-dir DIR]
 """
 
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 from assets.plotting import plot_efficiency_dual_axis as dual
+from assets.plotting.efficiency_sources import KERNELS, default_csvs
 
 BATCHES = [8, 32, 64, 128, 256, 512]
 
@@ -17,7 +23,7 @@ INK, MUTED, GRID = "black", "#777777", "#ececec"
 def plot_grid(idx: dict, batches: list[int], output_dir, oom_keys: set = frozenset()):
     n_rows = len(dual.FAMILY_ORDER)
     n_cols = len(batches)
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(3.1 * n_cols, 3.0 * n_rows))
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(3.1 * n_cols, 3.0 * n_rows), squeeze=False)
 
     handles = None
     oom_handles_by_label = {}
@@ -60,11 +66,14 @@ def plot_grid(idx: dict, batches: list[int], output_dir, oom_keys: set = frozens
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results", type=Path, default=KERNELS, help="benchmark folders, see efficiency_sources")
+    parser.add_argument("--output-dir", type=Path, default=dual.DEFAULT_OUTPUT)
+    parser.add_argument("--batches", type=int, nargs="+", default=BATCHES)
+    args = parser.parse_args()
     dual.configure_style()
-    rows = dual.load_rows(dual.DEFAULT_CSVS)
-    idx = dual.index_rows(rows)
-    oom_keys = dual.load_oom_keys(dual.DEFAULT_CSVS)
-    plot_grid(idx, BATCHES, dual.DEFAULT_OUTPUT, oom_keys=oom_keys)
+    csvs = list(default_csvs(args.results).values())
+    plot_grid(dual.index_rows(dual.load_rows(csvs)), args.batches, args.output_dir, oom_keys=dual.load_oom_keys(csvs))
 
 
 if __name__ == "__main__":

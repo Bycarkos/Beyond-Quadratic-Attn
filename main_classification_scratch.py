@@ -410,14 +410,8 @@ def build_optimizer(flow_model, optimizer_cfg):
     )
 
 
-def main(
-    cfg: DictConfig,
-    model_class=ODE_ViT,
-    trainer_class=TrainerClassification,
-):
-    seed = int(_cfg_value(cfg.setup.experiment, "seed", 42))
-    seed_everything(seed, workers=True)
-
+def load_datasets(cfg: DictConfig):
+    """Training and validation splits; the validation split is the one monitored for the best checkpoint."""
     dataset_download = cfg.data.dataset.get("download", False)
 
     if cfg.data.dataset.name == "cifar100":
@@ -446,6 +440,27 @@ def main(
         )
         train_dataset = ds["train"]
         validation_dataset = ds["validation"]
+    return train_dataset, validation_dataset
+
+
+def validation_transform(cfg: DictConfig):
+    size = cfg.modeling.inputs.img_size
+    return transforms.Compose([
+        transforms.Resize((size, size), interpolation=transforms.InterpolationMode.BICUBIC),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ])
+
+
+def main(
+    cfg: DictConfig,
+    model_class=ODE_ViT,
+    trainer_class=TrainerClassification,
+):
+    seed = int(_cfg_value(cfg.setup.experiment, "seed", 42))
+    seed_everything(seed, workers=True)
+
+    train_dataset, validation_dataset = load_datasets(cfg)
 
     processor = None #ViTImageProcessor.from_pretrained("google/vit-base-patch16-224")
 
@@ -492,12 +507,7 @@ def main(
         )
     transform_train = transforms.Compose(train_transforms)
     
-        # Validation transform (no augmentation, only resizing to 224x224)
-    transform_val = transforms.Compose([
-            transforms.Resize((cfg.modeling.inputs.img_size, cfg.modeling.inputs.img_size), interpolation=transforms.InterpolationMode.BICUBIC),
-            transforms.ToTensor(),
-            transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
-        ])
+    transform_val = validation_transform(cfg)
 
     collator_train = Collator(
         processor=processor,

@@ -2,11 +2,7 @@
 """Radar plot: CIFAR-100 top-1 accuracy at D=768, dense (MHA) vs SSOG, one
 axis per architecture setting (continuous, discrete, looped).
 
-Data is hardcoded from the paper's own reported numbers (main.tex) plus two
-numbers supplied directly by the user for runs finished on another cluster:
-  - Continuous dense (ODEViT) @768: 70.47.
-  - Looped dense (bViT) @768: 71.83.
-  - Looped SSOG @768: 79.80.
+Best-validation Acc@1 of the D=768 runs of the width-scaling table.
 """
 
 from __future__ import annotations
@@ -16,8 +12,8 @@ import matplotlib.pyplot as plt
 
 FAMILIES = ["Continuous", "Discrete", "Looped"]
 
-DENSE = [70.47, 75.09, 71.83]
-SSOG = [74.10, 79.02, 79.80]
+DENSE = [69.43, 75.09, 72.30]
+SSOG = [74.20, 79.02, 80.30]
 
 DENSE_COLOR = "#E69F00"  # Okabe-Ito orange
 SSOG_COLOR = "#0072B2"   # Okabe-Ito blue

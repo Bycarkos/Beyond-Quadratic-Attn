@@ -34,9 +34,9 @@ RESOLUTIONS = (224, 384, 512, 640, 768, 1024)
 ATTENTION_SUFFIXES = (".self_attention", ".attn")
 
 
-def count(name, resolution, cfg):
-    model = B.build_model(name, resolution, cfg).eval()
-    images = torch.randn(1, 3, resolution, resolution)
+def count(name, resolution, cfg, device="cpu"):
+    model = B.build_model(name, resolution, cfg).eval().to(device)
+    images = torch.randn(1, 3, resolution, resolution, device=device)
     with torch.inference_mode(), sdpa_kernel(SDPBackend.MATH), \
             FlopCounterMode(display=False, depth=None) as counter:
         B.forward(model, name, images)
@@ -52,22 +52,27 @@ def count(name, resolution, cfg):
     return counter.get_total_flops(), sum(attention.values()), list(attention)
 
 
-def main():
+def count_all(resolutions=RESOLUTIONS, device="cpu") -> list[dict]:
+    """Per-image GFLOPs of the six dim768 models, whole model and attention modules, at each resolution."""
     torch.backends.mha.set_fastpath_enabled(False)
-    torch.set_num_threads(max(1, torch.get_num_threads()))
     cfg = OmegaConf.load(CONFIG)
     rows = []
     for family in FAMILIES:
         for mixer in MIXERS:
             name = f"{family}_base_{mixer}"
-            for resolution in RESOLUTIONS:
-                total, attention, modules = count(name, resolution, cfg)
+            for resolution in resolutions:
+                total, attention, modules = count(name, resolution, cfg, device)
                 rows.append(dict(family=family, mixer=mixer, resolution=resolution,
                                  tokens=B.token_count(name, resolution, int(cfg.model.patch_size)),
                                  total_gflops=round(total / 1e9, 3),
                                  attention_gflops=round(attention / 1e9, 3)))
                 print(f"  {name:18s} {resolution:5d}px total {total/1e9:9.2f} GFLOPs  "
                       f"attention {attention/1e9:9.2f} ({len(modules)} attention modules)", flush=True)
+    return rows
+
+
+def main():
+    rows = count_all(device="cuda" if torch.cuda.is_available() else "cpu")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))

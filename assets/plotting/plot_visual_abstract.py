@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Visual abstract: accuracy radar (left) next to the architecture-scaling
-efficiency scatter at resolution 512 (right), sharing one style/typography
-pass so the two panels read as a single figure.
+"""Visual abstract: the architecture-scaling scatter at resolution 1024 and
+batch 8 (left) next to the accuracy radar (right), sharing one
+style/typography pass so the two panels read as a single figure.
+
+    python -m assets.plotting.plot_visual_abstract [--sizes CSV] [--output-dir DIR]
 """
 
 from __future__ import annotations
+
+import argparse
+from pathlib import Path
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -14,6 +19,7 @@ from matplotlib.lines import Line2D
 
 from assets.plotting import plot_efficiency_results as eff
 from assets.plotting import plot_accuracy_radar as radar
+from assets.plotting.efficiency_sources import sizes_csv
 from assets.plotting.plot_ablation_horizontal import GRID, configure_style  # shared paper style
 
 # Local-only renames: eff.FAMILY_LABELS/OPERATOR_LABELS also drive the other
@@ -107,6 +113,10 @@ def draw_size_sweep(ax, rows, resolution: int = 512):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sizes", type=Path, default=sizes_csv())
+    parser.add_argument("--output-dir", type=Path, default=eff.DEFAULT_OUTPUT)
+    args = parser.parse_args()
     configure_style()
 
     fig = plt.figure(figsize=(6.4, 3.0))
@@ -115,7 +125,7 @@ def main():
     ax_radar = fig.add_subplot(gs[0, 1], projection="polar")
 
     draw_radar(ax_radar)
-    sizes = eff.load_rows(eff.DEFAULT_SIZES)
+    sizes = eff.load_rows(args.sizes)
     draw_size_sweep(ax_scatter, sizes, resolution=1024)
 
     fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.90))
@@ -132,7 +142,7 @@ def main():
               "CIFAR-100 top-1 accuracy", ha="center", va="bottom",
               fontsize=title_size)
 
-    output_dir = eff.DEFAULT_OUTPUT
+    output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
     for suffix in ("pdf", "png"):
         fig.savefig(output_dir / f"visual_abstract.{suffix}", bbox_inches="tight")

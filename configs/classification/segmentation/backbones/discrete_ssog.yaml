@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /ssog/discrete/imagenet/fixed_dim768_h12_r4_depth12@_global_
+  - _self_
+setup:
+  experiment:
+    pretrained_checkpoint_path: ~/checkpoints/SSOG-Paper/imagenet1k/imagenet-discrete-ssog-dim768-h12-r4-depth12-seed42/293-imagenet-discrete-ssog-dim768-h12-r4-depth12-seed42.pt.ckpt
+modeling:
+  family: discrete

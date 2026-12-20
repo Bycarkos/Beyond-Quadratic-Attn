@@ -1,0 +1,19 @@
+table: tab:appendix-init
+columns: [acc1, mu_delta_scale]
+cells:
+  cold_full:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe12.yaml
+    paper: {acc1: 71.32}
+  warm_full:
+    family: continuous
+    config: ssog/cifar100/steered_r4_warm_init.yaml
+    paper: {acc1: 65.56}
+  center_gate_-8:
+    family: continuous
+    config: ssog/cifar100/steered_mu_only_cold.yaml
+    paper: {acc1: 73.74, mu_delta_scale: 0.127}
+  center_gate_-4:
+    family: continuous
+    config: ssog/cifar100/steered_mu_only_init4.yaml
+    paper: {acc1: 71.78, mu_delta_scale: 0.126}

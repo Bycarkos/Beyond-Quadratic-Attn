@@ -1,0 +1,75 @@
+table: tab:ssog-vs-dense-width, fig:ssog-vs-dense-width
+columns: [params, acc1]
+cells:
+  continuous_mha_384:
+    family: dense_continuous
+    config: ssog/baselines/cifar100/dense_odevit_dim384_h6_nfe12.yaml
+    paper: {params: 3.07, acc1: 69.52}
+  continuous_ssog_384:
+    family: continuous
+    config: ssog/cifar100/fixed_dim384_h6_r4_nfe12.yaml
+    paper: {params: 2.8, acc1: 71.88}
+  discrete_mha_384:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim384_h6_depth12.yaml
+    paper: {params: 21.69, acc1: 75.02}
+  discrete_ssog_384:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim384_h3_r4_depth12.yaml
+    paper: {params: 18.5, acc1: 78.05}
+  looped_mha_384:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim384_h3_steps12.yaml
+    paper: {params: 2.18, acc1: 72.9}
+  looped_ssog_384:
+    family: looped
+    config: ssog/looped_ssog/cifar100/fixed_dim384_h3_r4_depth12.yaml
+    paper: {params: 1.9, acc1: 77.94}
+  continuous_mha_576:
+    family: dense_continuous
+    config: ssog/baselines/cifar100/dense_odevit_dim576_h9_nfe12.yaml
+    paper: {params: 6.59, acc1: 70.02}
+  continuous_ssog_576:
+    family: continuous
+    config: ssog/cifar100/fixed_dim576_h9_r4_nfe12.yaml
+    paper: {params: 5.9, acc1: 73.88}
+  discrete_mha_576:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim576_h9_depth12.yaml
+    paper: {params: 48.47, acc1: 74.68}
+  discrete_ssog_576:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim576_h9_r4_depth12.yaml
+    paper: {params: 41.0, acc1: 78.95}
+  looped_mha_576:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim576_h9_steps12.yaml
+    paper: {params: 4.6, acc1: 72.13}
+  looped_ssog_576:
+    family: looped
+    config: ssog/looped_ssog/cifar100/fixed_dim576_h9_r4_depth12.yaml
+    paper: {params: 3.9, acc1: 79.7}
+  continuous_mha_768:
+    family: dense_continuous
+    config: ssog/baselines/cifar100/dense_odevit_dim768_h12_nfe12.yaml
+    paper: {params: 11.45, acc1: 69.43}
+  continuous_ssog_768:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+    paper: {params: 10.3, acc1: 74.2}
+  discrete_mha_768:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth12.yaml
+    paper: {params: 85.86, acc1: 75.09}
+  discrete_ssog_768:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim768_h12_r4_depth12.yaml
+    paper: {params: 71.6, acc1: 79.02}
+  looped_mha_768:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps12.yaml
+    paper: {params: 7.91, acc1: 72.3}
+  looped_ssog_768:
+    family: looped
+    config: ssog/looped_ssog/cifar100/fixed_dim768_h12_r4_depth12.yaml
+    paper: {params: 6.7, acc1: 80.3}

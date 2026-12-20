@@ -8,4 +8,5 @@ setup:
     name: cifar100-fixed-r4-sigma050
 modeling:
   inputs:
+    legacy_layout: true
     sigma_floor: 0.50

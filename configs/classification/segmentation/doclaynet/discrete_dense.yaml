@@ -1,0 +1,6 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/discrete_dense@_global_
+  - /segmentation/doclaynet@_global_
+  - _self_
+run: discrete-dense

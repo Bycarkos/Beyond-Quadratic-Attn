@@ -1,18 +1,27 @@
-"""GPU inference benchmark for SSOG-ODEViT and transformer baselines."""
+"""GPU inference benchmark for SSOG-ODEViT and transformer baselines.
+
+Every model can run eager or under ``torch.compile`` (``--compile``), with the dense attention forced to one SDPA
+backend (``--attention-backend``; ``math`` is the unfused kernel that materializes the N x N matrix), and with both
+continuous-depth models keeping only the final Euler state (``--final-state-rollout``).
+"""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import json
 import math
+import re
 import statistics
 import time
 from contextlib import nullcontext
 from pathlib import Path
 
 import torch
+import torch._dynamo
 from torch import nn
+from torch.nn.attention import SDPBackend, sdpa_kernel
 from omegaconf import OmegaConf
 from torchvision.models.vision_transformer import VisionTransformer
 
@@ -59,7 +68,8 @@ PAIRED_SIZE_SPECS = {
     "large": {"dim": 1024, "heads": 16, "depth": 24},
 }
 PAIRED_FAMILIES = ("odevit", "vit", "bvit", "deit")
-PAIRED_MIXERS = ("dense", "ssog")
+# linear / sepconv / sepconvmm: the token mixers of models/token_mixers.py, discrete family only.
+PAIRED_MIXERS = ("dense", "ssog", "linear", "sepconv", "sepconvmm")
 PAIRED_MODEL_NAMES = tuple(
     f"{family}_{size}_{mixer}"
     for family in PAIRED_FAMILIES
@@ -108,14 +118,16 @@ class DistilledVisionTransformer(VisionTransformer):
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--config",
-        default="configs/benchmarks/efficiency_resolution.yaml",
-    )
+    parser.add_argument("--config", required=True, help="configs/benchmarks/*.yaml")
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--models", nargs="+", choices=MODEL_NAMES, default=None)
     parser.add_argument("--resolutions", nargs="+", type=int, default=None)
     parser.add_argument("--batch-sizes", nargs="+", type=int, default=None)
+    parser.add_argument("--attention-backend", choices=list(ATTENTION_BACKENDS), default=None,
+                        help="force the SDPA backend (default: benchmark.attention_backend or PyTorch's dispatcher)")
+    parser.add_argument("--compile", action="store_true", help="torch.compile each model (benchmark.compile)")
+    parser.add_argument("--final-state-rollout", action="store_true",
+                        help="continuous models keep only the final Euler state (model.final_state_rollout)")
     return parser.parse_args()
 
 
@@ -125,6 +137,37 @@ def paired_name_parts(name: str):
             and parts[1] in PAIRED_SIZE_SPECS and parts[2] in PAIRED_MIXERS):
         return tuple(parts)
     return None
+
+
+def final_state_rollout(model):
+    """Fixed-step Euler loop of ODE_ViT / SSOG_ViT that keeps only the final state: the same map as their stock
+    rollout (odeint with method="euler"), without storing and stacking the 13 states."""
+
+    def rollout(y0, t_grid):
+        y = y0
+        for k in range(t_grid.shape[0] - 1):
+            y = y + (t_grid[k + 1] - t_grid[k]) * model.integrator(t_grid[k], y)
+        return y.unsqueeze(0)
+
+    model.use_custom_euler_loop = True
+    model._euler_rollout = rollout
+    return model
+
+
+# SDPA backends that can be forced for nn.MultiheadAttention (which calls
+# scaled_dot_product_attention when need_weights=False); "default" keeps PyTorch's dispatcher.
+ATTENTION_BACKENDS = {
+    "default": None,
+    "math": [SDPBackend.MATH],
+    "flash": [SDPBackend.FLASH_ATTENTION],
+    "efficient": [SDPBackend.EFFICIENT_ATTENTION],
+}
+_ATTENTION_BACKEND = "default"
+
+
+def attention_context():
+    backends = ATTENTION_BACKENDS[_ATTENTION_BACKEND]
+    return nullcontext() if backends is None else sdpa_kernel(backends)
 
 
 def build_paired_model(name: str, resolution: int, cfg):
@@ -141,17 +184,27 @@ def build_paired_model(name: str, resolution: int, cfg):
                           solver=str(cfg.model.solver), regularize=False,
                           return_error_upper_bound=False, capture_attention=False)
         if mixer == "ssog":
-            return SSOG_ViT(**ode_common, num_atoms=int(cfg.model.num_atoms),
-                            lookat=bool(cfg.model.ssog_lookat),
-                            sigma_floor=float(cfg.model.sigma_floor))
-        return ODE_ViT(**ode_common,
-                       gated_attention=bool(cfg.model.odevit_gated_attention))
+            model = SSOG_ViT(**ode_common, num_atoms=int(cfg.model.num_atoms),
+                             lookat=bool(cfg.model.ssog_lookat),
+                             sigma_floor=float(cfg.model.sigma_floor))
+        else:
+            model = ODE_ViT(**ode_common,
+                            gated_attention=bool(cfg.model.odevit_gated_attention))
+        return final_state_rollout(model) if cfg.model.get("final_state_rollout", False) else model
     if family == "bvit" and mixer == "dense":
         return MatchedBViT(img_size=resolution, patch_size=patch_size,
                            dim=spec["dim"], num_heads=spec["heads"],
                            num_classes=num_classes, num_steps=spec["depth"],
                            mlp_ratio=mlp_ratio, dropout=0.0,
                            attention_dropout=0.0)
+    if mixer not in ("dense", "ssog"):
+        if family != "vit":
+            raise ValueError(f"mixer {mixer!r} is only defined for the discrete (vit) family")
+        return DiscreteSSOG_ViT(
+            img_size=resolution, patch_size=patch_size, dim=spec["dim"],
+            num_heads=spec["heads"], mlp_ratio=mlp_ratio,
+            num_classes=num_classes, depth=spec["depth"], mixer=mixer,
+            capture_attention=False)
     if mixer == "ssog":
         return DiscreteSSOG_ViT(
             img_size=resolution, patch_size=patch_size, dim=spec["dim"],
@@ -251,11 +304,15 @@ def forward(model, name: str, images: torch.Tensor):
     is_ode = name in ("ssog", "odevit") or name in SSOG_SPECS
     is_ode = is_ode or (paired is not None and paired[0] == "odevit")
     if is_ode:
-        result = model(images, output_attentions=False,
-                       output_attentions_trajectory=False,
-                       return_error_upper_bound=False, regularize=False)
-    else:
-        result = model(images)
+        # The evaluation counter is a Python int: resetting it keeps torch.compile at one graph per input shape.
+        getattr(model, "_orig_mod", model).equation.nfe = 0
+    with attention_context():
+        if is_ode:
+            result = model(images, output_attentions=False,
+                           output_attentions_trajectory=False,
+                           return_error_upper_bound=False, regularize=False)
+        else:
+            result = model(images)
     return result.logits if hasattr(result, "logits") else result
 
 
@@ -268,6 +325,31 @@ def profile_flops(model, name: str, images: torch.Tensor, dtype: str):
         torch.cuda.synchronize()
     flops = sum(event.flops or 0 for event in prof.key_averages())
     return int(flops) if flops else None
+
+
+ATTENTION_KERNEL_PATTERN = re.compile(r"flash|fmha|efficient_attention|mem_eff|attention|softmax|sdpa", re.I)
+
+
+def attention_kernels(model, name: str, images: torch.Tensor, dtype: str):
+    """Implementation of the attention that one forward ran (flash, mem_efficient, cudnn, math or none), from the
+    names of its CUDA kernels, and those kernel names."""
+    with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as prof:
+        with torch.inference_mode(), autocast_context(dtype):
+            forward(model, name, images)
+        torch.cuda.synchronize()
+    names = sorted({event.key for event in prof.key_averages() if ATTENTION_KERNEL_PATTERN.search(event.key)})
+    joined = " ".join(names).lower()
+    if "flash" in joined:
+        impl = "flash"
+    elif "fmha" in joined or "efficient_attention" in joined or "mem_eff" in joined:
+        impl = "mem_efficient"
+    elif "cudnn" in joined and "attention" in joined:
+        impl = "cudnn"
+    elif "softmax" in joined:
+        impl = "math"
+    else:
+        impl = "none"
+    return impl, ";".join(name[:90] for name in names)[:1000]
 
 
 def token_count(name: str, resolution: int, patch_size: int) -> int:
@@ -318,16 +400,24 @@ def model_metadata(name: str, cfg) -> dict:
 
 
 def benchmark_case(model, name: str, resolution: int, batch_size: int, cfg,
-                   profile_flops_enabled: bool = True):
+                   profile_flops_enabled: bool = True, detect_kernels: bool = False):
     device = torch.device("cuda")
     dtype = str(cfg.benchmark.dtype)
     images = torch.randn(batch_size, 3, resolution, resolution, device=device)
 
+    # The first call includes compilation (and autotuning) and is timed apart.
+    torch.cuda.synchronize()
+    start_time = time.perf_counter()
     with torch.inference_mode():
-        for _ in range(int(cfg.benchmark.warmup_iterations)):
+        for i in range(int(cfg.benchmark.warmup_iterations)):
             with autocast_context(dtype):
                 forward(model, name, images)
+            if i == 0:
+                torch.cuda.synchronize()
+                first_call_s = time.perf_counter() - start_time
     torch.cuda.synchronize()
+
+    kernel_impl, kernel_names = attention_kernels(model, name, images, dtype) if detect_kernels else (None, None)
 
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
@@ -375,6 +465,11 @@ def benchmark_case(model, name: str, resolution: int, batch_size: int, cfg,
         "profiler_gflops_per_image": (
             flops / batch_size / 1.0e9 if flops is not None else None
         ),
+        "first_call_s": first_call_s,
+        "attention_backend": _ATTENTION_BACKEND,
+        "compiled": bool(cfg.benchmark.get("compile", False)),
+        "attention_impl": kernel_impl,
+        "attention_kernels": kernel_names,
         "status": "ok",
     }
 
@@ -431,6 +526,17 @@ def main():
         raise RuntimeError("A CUDA GPU is required for this benchmark.")
 
     cfg = OmegaConf.load(args.config)
+    if args.attention_backend is not None:
+        cfg.benchmark.attention_backend = args.attention_backend
+    if args.compile:
+        cfg.benchmark.compile = True
+    if args.final_state_rollout:
+        cfg.model.final_state_rollout = True
+    global _ATTENTION_BACKEND
+    _ATTENTION_BACKEND = str(cfg.benchmark.get("attention_backend", "default"))
+    compile_model = bool(cfg.benchmark.get("compile", False))
+    if compile_model:
+        torch._dynamo.config.cache_size_limit = 64  # one graph per (resolution, batch size)
     models = args.models or list(cfg.benchmark.models)
     resolutions = args.resolutions or list(cfg.benchmark.resolutions)
     batch_sizes = args.batch_sizes or list(cfg.benchmark.batch_sizes)
@@ -445,13 +551,17 @@ def main():
             model = None
             try:
                 model = build_model(name, int(resolution), cfg).eval().cuda()
+                if compile_model:
+                    model = torch.compile(model, dynamic=False)
                 for batch_size in batch_sizes:
                     for repeat in range(repetitions):
                         try:
                             row = benchmark_case(
                                 model, name, int(resolution), int(batch_size), cfg,
                                 profile_flops_enabled=(bool(cfg.benchmark.profile_flops)
-                                    and repeat == 0 and int(batch_size) in profile_batches))
+                                    and repeat == 0 and int(batch_size) in profile_batches),
+                                detect_kernels=(repeat == 0 and int(batch_size) == int(
+                                    cfg.benchmark.get("kernel_probe_batch_size", 8))))
                         except (RuntimeError, torch.cuda.OutOfMemoryError) as error:
                             row = failure_row(name, int(resolution), int(batch_size), cfg, error)
                             torch.cuda.empty_cache()
@@ -466,7 +576,11 @@ def main():
                         failure_row(name, int(resolution), int(batch_size), cfg, error)
                     )
             finally:
+                # The continuous models hold reference cycles (integrator <-> model): free them before the next model.
                 del model
+                if compile_model:
+                    torch._dynamo.reset()
+                gc.collect()
                 torch.cuda.empty_cache()
 
     csv_path, json_path = write_results(rows, output_dir, cfg)

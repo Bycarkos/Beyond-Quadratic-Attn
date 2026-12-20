@@ -1,0 +1,11 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/continuous_ssog@_global_
+  - /segmentation/beyond_words@_global_
+  - _self_
+run: continuous-ssog-steered-gate-1
+modeling:
+  inputs:
+    lookat: true
+    max_offset: 2.0
+  steer_gate_init: -1.0

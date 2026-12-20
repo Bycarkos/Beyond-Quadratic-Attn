@@ -3,14 +3,8 @@
 (right) against resolution, dense vs SSOG, for each of the three
 architecture settings (continuous/ODEViT, discrete/ViT, looped/bViT).
 
-Reads the six fully isolated per-model A40 benchmark re-runs (one model per
-job, one continuous batch sweep 1..512 each) rather than the original
-paired_base_a40 + paired_base_a40_batches CSVs -- those two were separate
-jobs stitched into one batch sweep, and a benchmark-methodology audit
-(2026-09-23) found the 32->64 seam between them contaminated peak-memory
-readings for nearly every family/mixer. See
-plot_efficiency_delta_by_resolution.py for the other figure that was
-switched to this same isolated data.
+Reads dense on its default fused kernel and eager SSoG, one model per
+process (assets/plotting/efficiency_sources.py).
 """
 
 from __future__ import annotations
@@ -22,15 +16,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+from assets.plotting.efficiency_sources import default_csvs
+
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CSVS = [
-    ROOT / "experiments/SSOG/efficiency/odevit_dense_isolated/resolution_scaling.csv",
-    ROOT / "experiments/SSOG/efficiency/odevit_ssog_isolated/resolution_scaling.csv",
-    ROOT / "experiments/SSOG/efficiency/vit_dense_isolated/resolution_scaling.csv",
-    ROOT / "experiments/SSOG/efficiency/vit_ssog_isolated/resolution_scaling.csv",
-    ROOT / "experiments/SSOG/efficiency/bvit_dense_isolated/resolution_scaling.csv",
-    ROOT / "experiments/SSOG/efficiency/bvit_ssog_isolated/resolution_scaling.csv",
-]
+DEFAULT_CSVS = list(default_csvs().values())
 DEFAULT_OUTPUT = ROOT / "experiments/SSOG/figures/efficiency"
 DEFAULT_BATCHES = [8, 32, 64, 128, 256, 512]
 

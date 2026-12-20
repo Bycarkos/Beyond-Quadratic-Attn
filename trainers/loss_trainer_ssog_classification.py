@@ -10,6 +10,56 @@ import torch.nn.functional as F
 from trainers.loss_trainer_classification import TrainerClassification
 
 
+def _positive(raw: torch.Tensor, floor: float = 0.0) -> torch.Tensor:
+    return F.softplus(raw) + 1.0e-4 + floor
+
+
+def ssog_statistics(attention):
+    """Geometry of one SSOGAttention (atom centres, widths, mixture), as logged during training."""
+    sigma = _positive(attention.raw_sigma, attention.sigma_floor)
+    weights = torch.softmax(attention.log_lambda, dim=-1)
+    entropy = -(
+        weights * weights.clamp_min(1.0e-8).log()
+    ).sum(dim=-1)
+    effective_atoms = entropy.exp()
+    temperature = F.softplus(attention.raw_temperature) + 0.5
+
+    statistics = {
+        "mu_abs_mean": attention.mu.abs().mean(),
+        "mu_max": attention.mu.abs().max(),
+        "sigma_mean": sigma.mean(),
+        "sigma_min": sigma.min(),
+        "sigma_max": sigma.max(),
+        "lambda_entropy": entropy.mean(),
+        "effective_atoms": effective_atoms.mean(),
+        "lambda_max": weights.max(dim=-1).values.mean(),
+        "temperature": temperature,
+    }
+
+    if getattr(attention, "lookat", False):
+        zero = attention.raw_mu_delta_scale.new_zeros(())
+        statistics.update(
+            {
+                "mu_delta_scale": _positive(
+                    attention.raw_mu_delta_scale
+                )
+                if attention.steer_mu
+                else zero,
+                "sigma_delta_scale": _positive(
+                    attention.raw_sigma_delta_scale
+                )
+                if attention.steer_sigma
+                else zero,
+                "lambda_gate_scale": _positive(
+                    attention.raw_lambda_gate_scale
+                )
+                if attention.steer_lambda
+                else zero,
+            }
+        )
+    return statistics
+
+
 class TrainerSSOGClassification(TrainerClassification):
     """Classification trainer with SSOG diagnostics and qualitative tracking.
 
@@ -107,54 +157,10 @@ class TrainerSSOGClassification(TrainerClassification):
         self._remember_validation_samples(batch)
         return super().validation_step(batch, batch_idx)
 
-    @staticmethod
-    def _positive(raw: torch.Tensor, floor: float = 0.0) -> torch.Tensor:
-        return F.softplus(raw) + 1.0e-4 + floor
+    _positive = staticmethod(_positive)
 
     def _ssog_statistics(self):
-        attention = self.ssog_attention
-        sigma = self._positive(attention.raw_sigma, attention.sigma_floor)
-        weights = torch.softmax(attention.log_lambda, dim=-1)
-        entropy = -(
-            weights * weights.clamp_min(1.0e-8).log()
-        ).sum(dim=-1)
-        effective_atoms = entropy.exp()
-        temperature = F.softplus(attention.raw_temperature) + 0.5
-
-        statistics = {
-            "mu_abs_mean": attention.mu.abs().mean(),
-            "mu_max": attention.mu.abs().max(),
-            "sigma_mean": sigma.mean(),
-            "sigma_min": sigma.min(),
-            "sigma_max": sigma.max(),
-            "lambda_entropy": entropy.mean(),
-            "effective_atoms": effective_atoms.mean(),
-            "lambda_max": weights.max(dim=-1).values.mean(),
-            "temperature": temperature,
-        }
-
-        if getattr(attention, "lookat", False):
-            zero = attention.raw_mu_delta_scale.new_zeros(())
-            statistics.update(
-                {
-                    "mu_delta_scale": self._positive(
-                        attention.raw_mu_delta_scale
-                    )
-                    if attention.steer_mu
-                    else zero,
-                    "sigma_delta_scale": self._positive(
-                        attention.raw_sigma_delta_scale
-                    )
-                    if attention.steer_sigma
-                    else zero,
-                    "lambda_gate_scale": self._positive(
-                        attention.raw_lambda_gate_scale
-                    )
-                    if attention.steer_lambda
-                    else zero,
-                }
-            )
-        return statistics
+        return ssog_statistics(self.ssog_attention)
 
     def _log_ssog_statistics(self, prefix: str):
         for name, value in self._ssog_statistics().items():

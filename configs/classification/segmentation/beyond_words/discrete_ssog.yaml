@@ -1,0 +1,6 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/discrete_ssog@_global_
+  - /segmentation/beyond_words@_global_
+  - _self_
+run: discrete-ssog

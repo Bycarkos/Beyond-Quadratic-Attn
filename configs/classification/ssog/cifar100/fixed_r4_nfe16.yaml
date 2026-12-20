@@ -12,4 +12,5 @@ setup:
     resume: must
 modeling:
   inputs:
+    legacy_layout: true
     num_eval_steps: 17

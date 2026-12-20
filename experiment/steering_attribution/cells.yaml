@@ -1,0 +1,27 @@
+table: tab:ssog-steering
+columns: [acc1, acc3, acc5]
+cells:
+  fixed:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+    paper: {acc1: 74.2, acc3: 88.45, acc5: 91.95}
+  full_cold:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe12.yaml
+    paper: {acc1: 71.32, acc3: 86.79, acc5: 91.19}
+  center_only:
+    family: continuous
+    config: ssog/cifar100/steered_mu_only_cold.yaml
+    paper: {acc1: 73.74, acc3: 88.29, acc5: 91.76}
+  width_only:
+    family: continuous
+    config: ssog/cifar100/steered_sigma_only_cold.yaml
+    paper: {acc1: 74.62, acc3: 88.63, acc5: 92.31}
+  mixture_only:
+    family: continuous
+    config: ssog/cifar100/steered_lambda_only_cold.yaml
+    paper: {acc1: 73.88, acc3: 88.2, acc5: 91.73}
+  center_width:
+    family: continuous
+    config: ssog/cifar100/steered_mu_sigma_cold.yaml
+    paper: {acc1: 71.59, acc3: 86.99, acc5: 91.14}

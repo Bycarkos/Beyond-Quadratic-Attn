@@ -8,5 +8,6 @@ setup:
     name: cifar100-steered-r4-nfe6
 modeling:
   inputs:
+    legacy_layout: true
     num_eval_steps: 7
     lookat: true

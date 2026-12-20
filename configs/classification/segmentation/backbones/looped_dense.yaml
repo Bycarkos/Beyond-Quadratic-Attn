@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /ssog/baselines/imagenet/bvit_b16_steps12@_global_
+  - _self_
+setup:
+  experiment:
+    pretrained_checkpoint_path: ~/checkpoints/SSOG-Paper/imagenet1k-matched-baselines/imagenet-bvit-b16-steps12-matched-blackwell-seed42/180-imagenet-bvit-b16-steps12-matched-blackwell-seed42.pt.ckpt
+modeling:
+  family: dense_looped

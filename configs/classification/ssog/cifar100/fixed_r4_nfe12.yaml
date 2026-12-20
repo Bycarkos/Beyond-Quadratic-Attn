@@ -6,3 +6,6 @@ defaults:
 setup:
   wandb:
     name: cifar100-fixed-r4-nfe12
+modeling:
+  inputs:
+    legacy_layout: true

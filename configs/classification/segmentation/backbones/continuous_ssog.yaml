@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /ssog/imagenet/fixed_r4_nfe12@_global_
+  - _self_
+setup:
+  experiment:
+    pretrained_checkpoint_path: ~/checkpoints/SSOG-Paper/imagenet1k/imagenet-fixed-r4-nfe12/254-imagenet-fixed-r4-nfe12.pt.ckpt
+modeling:
+  family: continuous

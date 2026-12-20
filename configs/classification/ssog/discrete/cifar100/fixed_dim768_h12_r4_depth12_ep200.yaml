@@ -1,0 +1,17 @@
+# @package _global_
+# tab:mixers: fixed SSoG in the discrete block (LayerNorm, GELU, bias-free MLP, mean pooling; not the legacy layout of
+# fixed_dim768_h12_r4_depth12.yaml), trained for 200 epochs (cosine decay over the 200 epochs, 5 warm-up epochs).
+
+defaults:
+  - /ssog/discrete/base_cifar100@_global_
+  - _self_
+
+setup:
+  experiment:
+    seed: 42
+    epochs: 200
+    recover_from_checkpoint: false
+  scheduler:
+    decay_epochs: 200
+  wandb:
+    name: cifar100-discrete-dim768-h12-r4-depth12-ep200-seed42

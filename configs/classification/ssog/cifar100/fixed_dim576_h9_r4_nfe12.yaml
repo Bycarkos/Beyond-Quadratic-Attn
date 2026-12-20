@@ -8,5 +8,6 @@ setup:
     name: cifar100-fixed-dim576-h9-r4-nfe12
 modeling:
   inputs:
+    legacy_layout: true
     dim: 576
     num_heads: 9

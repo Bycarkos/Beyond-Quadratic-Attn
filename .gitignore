@@ -26,3 +26,11 @@ experiments/SSOG/efficiency/*/resolution_scaling.json
 .DS_Store
 .vscode/
 .idea/
+
+# Outputs of the experiment/ entry points
+experiment/**/*.csv
+experiment/**/*.png
+experiment/**/*.pdf
+
+# Working copy of the paper
+Accepted_paper.md

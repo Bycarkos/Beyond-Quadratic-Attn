@@ -8,5 +8,6 @@ setup:
     name: cifar100-steered-r4-offset2
 modeling:
   inputs:
+    legacy_layout: true
     lookat: true
     max_offset: 2.0

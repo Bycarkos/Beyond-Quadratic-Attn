@@ -1,0 +1,16 @@
+# @package _global_
+# Rebuttal (R3), short recipe for the four-way mixer comparison: dense_vit_dim768_h12_depth12.yaml with 200 epochs
+# instead of 500 (cosine decay over the 200 epochs, same 5 warm-up epochs). Same entry point and trainer as the
+# paper's dense baseline (main_classification_dense_vit_baseline.py).
+
+defaults:
+  - /ssog/baselines/cifar100/dense_vit_dim768_h12_depth12@_global_
+  - _self_
+
+setup:
+  experiment:
+    epochs: 200
+  scheduler:
+    decay_epochs: 200
+  wandb:
+    name: cifar100-dense-vit-dim768-h12-depth12-ep200-seed42

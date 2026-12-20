@@ -1,0 +1,15 @@
+table: tab:appendix-sigma-floor
+columns: [acc1, sigma_min]
+cells:
+  sigma_0.10:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_sigma010.yaml
+    paper: {acc1: 73.85, sigma_min: 0.182}
+  sigma_0.25:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+    paper: {acc1: 74.2, sigma_min: 0.366}
+  sigma_0.50:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_sigma050.yaml
+    paper: {acc1: 73.42, sigma_min: 0.578}

@@ -1,0 +1,7 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/discrete_ssog@_global_
+  - /segmentation/ade20k/base@_global_
+  - _self_
+modeling:
+  checkpoint_name: frozen_ssog

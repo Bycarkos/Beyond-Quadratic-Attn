@@ -1,5 +1,6 @@
 import copy
 from dataclasses import dataclass
+from functools import partial
 from typing import Optional, Tuple, Union
 
 import torch
@@ -536,11 +537,13 @@ class Lie_Trotter(nn.Module):
         sigma_floor: float = 0.25,
         capture_attention: bool = False,
         has_cls_token: bool = True,
+        legacy_layout: bool = False,
     ):
         super().__init__()
 
-        self.norm_attn = nn.LayerNorm(dim, eps=1e-6)
-        self.norm_mlp = nn.LayerNorm(dim, eps=1e-6)
+        norm = CenterNorm if legacy_layout else partial(nn.LayerNorm, eps=1e-6)
+        self.norm_attn = norm(dim)
+        self.norm_mlp = norm(dim)
         self.dim = dim
 
         self.attn = SSOGAttention(
@@ -690,6 +693,7 @@ class SSOG_ViT(nn.Module):
         capture_attention: bool = False,
         has_cls_token: bool = True,
         use_custom_euler_loop: bool = False,
+        legacy_layout: bool = False,
     ):
         super().__init__()
 
@@ -725,6 +729,7 @@ class SSOG_ViT(nn.Module):
             sigma_floor=sigma_floor,
             capture_attention=capture_attention,
             has_cls_token=has_cls_token,
+            legacy_layout=legacy_layout,
         )
 
         self.integrator = Integrator(equation=self.equation)
@@ -751,10 +756,25 @@ class SSOG_ViT(nn.Module):
             dim=dim,
         )
 
-        # SSOG is already globally Lipschitz by construction, so retain the
-        # standard PyTorch initialization instead of rescaling every linear
-        # map through an expensive spectral decomposition.
+        if legacy_layout:
+            self.apply(self._spectral_init)
         self._post_init_weights()
+
+    @staticmethod
+    def _spectral_init(m):
+        """Initialization of the CenterNorm runs: every linear map scaled to unit spectral norm."""
+        if isinstance(m, nn.Linear):
+            if m.bias is not None:
+                nn.init.zeros_(m.bias)
+            with torch.no_grad():
+                m.weight.div_(torch.linalg.svdvals(m.weight)[0].clamp_min(1e-6))
+        elif isinstance(m, nn.Conv2d):
+            nn.init.trunc_normal_(m.weight, std=0.02)
+            if m.bias is not None:
+                nn.init.zeros_(m.bias)
+        elif isinstance(m, (nn.LayerNorm, CenterNorm, nn.BatchNorm2d)):
+            nn.init.ones_(m.weight)
+            nn.init.zeros_(m.bias)
 
     def _post_init_weights(self):
         """Initialize embeddings and residual outputs without spectral rescaling."""

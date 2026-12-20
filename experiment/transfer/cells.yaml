@@ -1,0 +1,51 @@
+table: tab:appendix-transfer
+columns: [acc1, epoch]
+cells:
+  continuous_linear_hard:
+    family: continuous
+    config: ssog/cifar100_transfer/imagenet_dim576_linear_probe.yaml
+    paper: {acc1: 66.26, epoch: 43}
+  continuous_linear_weak:
+    family: continuous
+    config: ssog/cifar100_transfer/imagenet_dim576_linear_weak_aug.yaml
+    paper: {acc1: 70.01, epoch: 45}
+  continuous_full_hard:
+    family: continuous
+    config: ssog/cifar100_transfer/imagenet_dim576_full_finetune.yaml
+    paper: {acc1: 80.25, epoch: 91}
+  continuous_full_moderate:
+    family: continuous
+    config: ssog/cifar100_transfer/imagenet_dim576_full_moderate_aug.yaml
+    paper: {acc1: 83.84, epoch: 83}
+  discrete_linear_hard:
+    family: discrete
+    config: ssog/cifar100_transfer/discrete/imagenet_dim768_linear_probe.yaml
+    paper: {acc1: 66.77, epoch: 48}
+  discrete_linear_weak:
+    family: discrete
+    config: ssog/cifar100_transfer/discrete/imagenet_dim768_linear_weak_aug.yaml
+    paper: {acc1: 69.05, epoch: 43}
+  discrete_full_hard:
+    family: discrete
+    config: ssog/cifar100_transfer/discrete/imagenet_dim768_full_finetune.yaml
+    paper: {acc1: 86.71, epoch: 92}
+  discrete_full_moderate:
+    family: discrete
+    config: ssog/cifar100_transfer/discrete/imagenet_dim768_full_moderate_aug.yaml
+    paper: {acc1: 87.09, epoch: 95}
+  looped_linear_hard:
+    family: looped
+    config: ssog/cifar100_transfer/looped/imagenet_dim768_linear_probe.yaml
+    paper: {acc1: 68.71, epoch: 48}
+  looped_linear_weak:
+    family: looped
+    config: ssog/cifar100_transfer/looped/imagenet_dim768_linear_weak_aug.yaml
+    paper: {acc1: 70.96, epoch: 47}
+  looped_full_hard:
+    family: looped
+    config: ssog/cifar100_transfer/looped/imagenet_dim768_full_finetune.yaml
+    paper: {acc1: 82.98, epoch: 97}
+  looped_full_moderate:
+    family: looped
+    config: ssog/cifar100_transfer/looped/imagenet_dim768_full_moderate_aug.yaml
+    paper: {acc1: 84.32, epoch: 99}

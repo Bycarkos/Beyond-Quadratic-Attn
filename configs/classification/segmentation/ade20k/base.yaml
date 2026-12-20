@@ -1,0 +1,25 @@
+# @package _global_
+# ADE20K (150 classes) with the discrete ImageNet-1k backbones (main_segmentation_ade20k.py). Frozen protocol:
+# linear head only, 20k iterations at batch 16. Fine-tuned leaves override the protocol keys.
+data:
+  dataset:
+    dataset_path: ~/ade20k/ADEChallengeData2016
+    num_classes: 150
+  crop_scale: [0.3, 1.0]
+  num_workers: 4
+segmentation:
+  frozen: true
+  iterations: 20000
+  batch_size: 16
+  accumulation: 1
+  head_lr: 1e-3
+  head_weight_decay: 1e-4
+  backbone_lr: 0.0
+  backbone_weight_decay: 0.0
+  warmup: 500
+  gradient_clip_val: 0
+  seed: 0
+modeling:
+  inputs:
+    img_size: 512
+  checkpoint_path: ~/checkpoints/SSOG-Paper/ade20k-finetune

@@ -14,6 +14,7 @@ setup:
 modeling:
   compile: false
   inputs:
+    legacy_layout: true
     dim: 384
     num_classes: ${data.dataset.num_classes}
     num_heads: 3

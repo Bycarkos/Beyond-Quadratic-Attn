@@ -21,7 +21,6 @@ import csv
 from pathlib import Path
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from hydra import compose, initialize
 from torch.utils.data import DataLoader
@@ -32,7 +31,7 @@ from dataset.collator import Collator
 from models.DiscreteSSOGViT import DiscreteSSOG_ViT
 from models.MatchedViT import MatchedBViT, MatchedViT
 from models.ODEViT import ODE_ViT
-from models.SSOGViT import SSOG_ViT, CenterNorm, SSOGAttention, _EPS
+from models.SSOGViT import SSOG_ViT, SSOGAttention, _EPS
 
 MODEL_CLASSES = {
     "continuous": SSOG_ViT, "discrete": DiscreteSSOG_ViT, "looped": DiscreteSSOG_ViT,
@@ -91,21 +90,6 @@ def rescale_geometry(model, scale):
         attn.max_offset *= scale
 
 
-def match_legacy_layout(model, state, dim, num_classes):
-    """Checkpoints trained before the LayerNorm/GELU switch (commit 47e0504)
-    used CenterNorm ([1, D] affine), ELU MLPs and, for discrete, a
-    LayerNorm+Linear head on the pooled tokens instead of final_norm."""
-    if isinstance(model, SSOG_ViT) and state["equation.norm_attn.weight"].ndim == 2:
-        model.equation.norm_attn = CenterNorm(dim)
-        model.equation.norm_mlp = CenterNorm(dim)
-    if isinstance(model, DiscreteSSOG_ViT) and "classifier.0.weight" in state:
-        for block in model.blocks:
-            block.norm_attn, block.norm_mlp = CenterNorm(dim), CenterNorm(dim)
-            block.mlp.act = nn.ELU()
-        model.final_norm = nn.Identity()
-        model.classifier = nn.Sequential(nn.LayerNorm(dim), nn.Linear(dim, num_classes))
-
-
 def build_model(cfg, state_dict, patch_size, geometry):
     inputs = dict(cfg.modeling.inputs)
     old_grid = inputs["img_size"] // inputs["patch_size"]
@@ -114,7 +98,6 @@ def build_model(cfg, state_dict, patch_size, geometry):
     model = MODEL_CLASSES[cfg.evaluation.model](**inputs)
 
     state = {k.removeprefix("model."): v for k, v in state_dict.items()}
-    match_legacy_layout(model, state, inputs["dim"], inputs["num_classes"])
     kernel_key = next(k for k in KERNEL_KEYS if k in state)
     pos_key = next(k for k in POS_KEYS if k in state)
     state[kernel_key] = pi_resize_kernel(state[kernel_key], patch_size)

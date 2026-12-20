@@ -1,6 +1,6 @@
 # assets/analysis
 
-Post-hoc analyses of trained checkpoints. Both scripts are read-only: they load
+Post-hoc analyses of trained checkpoints. The script is read-only: they load
 models and validation images and write results, but never change a checkpoint
 or config. Run from the repository root.
 
@@ -29,7 +29,7 @@ come from the model's own dense-equivalent attention.
 **Run**
 
 ```bash
-sbatch scripts/evaluation/attention_sinks/analyze_attention_sinks.sh      # all models, then the LaTeX table
+python -m experiment.attention_sinks.infer                                # all models, next to the paper table
 python -m assets.analysis.analyze_attention_sinks --num-images 512 --device cuda
 python -m assets.analysis.analyze_attention_sinks --only "Discrete/imagenet/MHA"
 ```
@@ -47,38 +47,10 @@ ImageNet validation shard. About one minute for all ten models on one A40;
 much slower on CPU.
 
 **Writes** `experiments/SSOG/attention_sinks/per_layer.csv` and `summary.csv`.
-`--only` overwrites both files with just the selected models. Build the
-table with `python -m assets.tables.generate_attention_sink_table`.
+`--only` overwrites both files with just the selected models. The supplementary page reads `summary.csv`.
 
 **Expected results** (512 images): the ImageNet ViT-B baseline shows a clear
 sink (worst-layer score ≈ 40.6, rollout ≈ 41.4, same key in 91% of images);
 fixed SSoG stays at or below ≈ 3.3 in every layer, with its most-attended key
 always at an image corner. The script also prints each model's top-1 accuracy
 on the analysed images, as a check that the checkpoint loaded correctly.
-
-## analyze_ssog_sigma_anisotropy.py
-
-Splits the Gaussian widths of SSoG into their two axes (σ_y, σ_x) and reports
-the anisotropy ratio max(σ_y, σ_x) / min(σ_y, σ_x) per head and atom. For fixed
-SSoG, σ comes straight from the checkpoint; for steered SSoG it is evaluated on
-the given images and query patch.
-
-**Run**
-
-```bash
-python -m assets.analysis.analyze_ssog_sigma_anisotropy \
-  --checkpoints fixed:ssog/cifar100/fixed_r4_nfe12.yaml:<fixed.ckpt> \
-                steered:ssog/cifar100/steered_r4_nfe12.yaml:<steered.ckpt> \
-  --indices 0 1 2 3 --query 7 7
-```
-
-| Option | Default | |
-|---|---|---|
-| `--checkpoints` | required | one or more `label:model_config:checkpoint` entries (config under `configs/classification`) |
-| `--indices` | `0 ...` | validation images used for steered models |
-| `--query` | `7 7` | query patch (row, column) for steered models |
-| `--output` | `experiments/SSOG/sigma_anisotropy/summary.json` | |
-
-**Needs** the listed checkpoints; a GPU is used when available.
-
-**Writes** a JSON summary with per-axis σ statistics and anisotropy ratios.

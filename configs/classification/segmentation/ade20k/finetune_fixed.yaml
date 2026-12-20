@@ -1,0 +1,8 @@
+# @package _global_
+defaults:
+  - /segmentation/backbones/discrete_ssog@_global_
+  - /segmentation/ade20k/finetune@_global_
+  - _self_
+modeling:
+  checkpoint_name: finetune_fixed
+  geometry: image

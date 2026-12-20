@@ -4,30 +4,30 @@ architecture family. Both series are oriented so that positive = better for
 SSOG: throughput delta (SSOG faster than dense), memory SAVED (dense
 memory minus SSOG memory, i.e. the sign of the raw memory delta is
 flipped) and FLOPs SAVED (whole-model forward FLOPs, from assets/benchmarking/count_flops.py).
-A dashed line at 0% marks dense parity. Measured data comes exclusively
-from the six fully isolated per-model benchmark re-runs."""
+A dashed line at 0% marks dense parity. Solid lines: dense on its default
+fused kernel against eager SSoG; dotted lines: both operators under
+torch.compile (assets/plotting/efficiency_sources.py). Each point is the mean
+over batch sizes 8-512 where both models ran.
+
+    python -m assets.plotting.plot_efficiency_delta_by_resolution [--results DIR] [--output-dir DIR]
+"""
 
 from __future__ import annotations
 
+import argparse
 import csv
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from assets.plotting.efficiency_sources import KERNELS, compiled_csvs, default_csvs
+
 ROOT = Path(__file__).resolve().parents[2]
-ISOLATED_CSVS = {
-    ("odevit", "dense"): ROOT / "experiments/SSOG/efficiency/odevit_dense_isolated/resolution_scaling.csv",
-    ("odevit", "ssog"): ROOT / "experiments/SSOG/efficiency/odevit_ssog_isolated/resolution_scaling.csv",
-    ("vit", "dense"): ROOT / "experiments/SSOG/efficiency/vit_dense_isolated/resolution_scaling.csv",
-    ("vit", "ssog"): ROOT / "experiments/SSOG/efficiency/vit_ssog_isolated/resolution_scaling.csv",
-    ("bvit", "dense"): ROOT / "experiments/SSOG/efficiency/bvit_dense_isolated/resolution_scaling.csv",
-    ("bvit", "ssog"): ROOT / "experiments/SSOG/efficiency/bvit_ssog_isolated/resolution_scaling.csv",
-}
 FLOPS_CSV = ROOT / "experiments/SSOG/efficiency/flops/flops.csv"
 DEFAULT_OUTPUT = ROOT / "experiments/SSOG/figures/efficiency"
 
 RESOLUTIONS = [224, 384, 512, 640, 768, 1024]
-BATCHES = [1, 8, 32, 64, 128, 256, 512]
+BATCHES = [8, 32, 64, 128, 256, 512]
 INK = "#2b2b2b"
 
 FAMILY_ORDER = ["odevit", "vit", "bvit"]
@@ -50,9 +50,9 @@ FLOPS_COLOR = "black"         # theoretical count, kept neutral vs. the measured
 from assets.plotting.plot_ablation_horizontal import GRID, MUTED, configure_style  # noqa: E402
 
 
-def load():
+def load(sources: dict):
     throughput, memory = {}, {}
-    for (fam, mixer), path in ISOLATED_CSVS.items():
+    for (fam, mixer), path in sources.items():
         with open(path) as handle:
             for row in csv.DictReader(handle):
                 if row["status"] != "ok":
@@ -63,13 +63,13 @@ def load():
     return throughput, memory
 
 
-def load_flops_saved():
+def load_flops_saved(path=FLOPS_CSV):
     """% forward FLOPs saved by SSoG vs dense per resolution, for the whole
     model and for the attention modules. The three settings agree to within
     0.3 GFLOPs (each applies a dim768 block 12 times), so the discrete
     setting's counts stand for all of them."""
     flops = {}
-    with open(FLOPS_CSV) as handle:
+    with open(path) as handle:
         for row in csv.DictReader(handle):
             if row["family"] == "vit":
                 flops[row["mixer"], int(row["resolution"])] = (
@@ -136,31 +136,45 @@ def plot_flops(ax, flops_saved):
 
 
 def plot_one(ax, fam, thr_by_res, mem_by_res, show_parity_label: bool,
-             show_series_labels: bool):
+             show_series_labels: bool, thr_compiled=None, mem_compiled=None):
     res_list = sorted(thr_by_res[fam])
     xs = style_axis(ax, res_list, FAMILY_TITLES[fam])
     thr_ys = [thr_by_res[fam][res] for res in res_list]
     mem_ys = [mem_by_res[fam][res] for res in res_list]
+    mid = len(xs) // 2  # label anchors, at the middle resolution
 
     if show_parity_label:
-        ax.text(xs[2], 1.5, "dense parity", color=MUTED, fontsize=7,
-                style="italic", ha="center", va="bottom")
+        ax.text((xs[mid - 1] + xs[mid]) / 2, -1.5, "dense parity", color=MUTED, fontsize=7,
+                style="italic", ha="center", va="top")
 
     ax.plot(xs, thr_ys, color=THROUGHPUT_COLOR, marker="o", linestyle="-", **MARKER_STYLE)
     ax.plot(xs, mem_ys, color=MEMORY_COLOR, marker="^", linestyle="--", **MARKER_STYLE)
+    if thr_compiled is not None:
+        comp_ys = [thr_compiled[fam].get(res) for res in res_list]
+        ax.plot(xs, comp_ys, color=THROUGHPUT_COLOR, marker="o", linestyle=":", markerfacecolor="white",
+                markersize=3.8, markeredgecolor=THROUGHPUT_COLOR, markeredgewidth=0.9, zorder=3)
+        if show_series_labels:
+            ax.text((xs[mid - 1] + xs[mid]) / 2 - 0.1, max(comp_ys[mid - 1], comp_ys[mid]) + 1.5, "compiled",
+                    color=THROUGHPUT_COLOR, fontsize=7, ha="center", va="bottom")
+    if mem_compiled is not None:
+        mem_comp_ys = [mem_compiled[fam].get(res) for res in res_list]
+        ax.plot(xs, mem_comp_ys, color=MEMORY_COLOR, marker="^", linestyle=":", markerfacecolor="white",
+                markersize=3.8, markeredgecolor=MEMORY_COLOR, markeredgewidth=0.9, zorder=3)
 
     if show_series_labels:  # direct labels once, in the panel where the lines are furthest apart
-        ax.annotate("Memory saved", (xs[2], mem_ys[2]), xytext=(0, 5), textcoords="offset points",
-                    color=MEMORY_COLOR, fontsize=8, ha="center", va="bottom")
-        ax.annotate("Throughput", (xs[1], thr_ys[1]), xytext=(4, -6), textcoords="offset points",
-                    color=THROUGHPUT_COLOR, fontsize=8, ha="left", va="top")
+        ax.annotate("Memory saved", (xs[mid], mem_ys[mid]), xytext=(0, -5), textcoords="offset points",
+                    color=MEMORY_COLOR, fontsize=8, ha="center", va="top")
+        ax.set_ylim(bottom=ax.get_ylim()[0] - 6)
+        ax.annotate("Throughput", (xs[mid], thr_ys[mid]), xytext=(-4, 6), textcoords="offset points",
+                    color=THROUGHPUT_COLOR, fontsize=8, ha="right", va="bottom")
 
 
-def plot_all_families(thr_by_res, mem_by_res, flops_saved, output_dir: Path) -> None:
+def plot_all_families(thr_by_res, mem_by_res, flops_saved, output_dir: Path, thr_compiled=None,
+                      mem_compiled=None) -> None:
     fig, axes = plt.subplots(1, 4, figsize=(7.6, 2.1), sharey=False)
     for i, (ax, fam) in enumerate(zip(axes, FAMILY_ORDER)):
         plot_one(ax, fam, thr_by_res, mem_by_res, show_parity_label=(i == 0),
-                 show_series_labels=(i == 1))
+                 show_series_labels=(i == 2), thr_compiled=thr_compiled, mem_compiled=mem_compiled)
     plot_flops(axes[3], flops_saved)
     axes[0].set_ylabel("Improvement over dense (%)")
 
@@ -174,10 +188,24 @@ def plot_all_families(thr_by_res, mem_by_res, flops_saved, output_dir: Path) -> 
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results", type=Path, default=KERNELS, help="benchmark folders, see efficiency_sources")
+    parser.add_argument("--flops", type=Path, default=FLOPS_CSV)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
     configure_style()
-    throughput, memory = load()
-    thr_by_res, mem_by_res = collapse_by_resolution(throughput, memory)
-    plot_all_families(thr_by_res, mem_by_res, load_flops_saved(), DEFAULT_OUTPUT)
+    thr_by_res, mem_by_res = collapse_by_resolution(*load(default_csvs(args.results)))
+    thr_compiled = mem_compiled = None
+    if all(path.exists() for path in compiled_csvs(args.results).values()):
+        thr_compiled, mem_compiled = collapse_by_resolution(*load(compiled_csvs(args.results)))
+    plot_all_families(thr_by_res, mem_by_res, load_flops_saved(args.flops), args.output_dir,
+                      thr_compiled=thr_compiled, mem_compiled=mem_compiled)
+    for fam in FAMILY_ORDER:
+        print(fam, "throughput %:", {r: round(v, 1) for r, v in thr_by_res[fam].items()})
+        print(fam, "memory saved %:", {r: round(v, 1) for r, v in mem_by_res[fam].items()})
+        if thr_compiled:
+            print(fam, "throughput, both compiled %:", {r: round(v, 1) for r, v in thr_compiled[fam].items()})
+            print(fam, "memory saved, both compiled %:", {r: round(v, 1) for r, v in mem_compiled[fam].items()})
 
 
 if __name__ == "__main__":

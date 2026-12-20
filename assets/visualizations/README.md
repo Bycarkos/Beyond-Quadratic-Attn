@@ -63,7 +63,7 @@ probabilities and the Gaussian atoms of a query patch at every step.
 `ssog_gif_render.py` holds the Pillow drawing helpers it uses.
 
 ```bash
-sbatch scripts/supervised/visualization/visualize_ssog_nfe.sh <model-config> <checkpoint> [output-dir]
+sbatch scripts/visualization/visualize_ssog_nfe.sh <model-config> <checkpoint> [output-dir]
 python -m assets.visualizations.visualize_ssog_nfe \
   --model-config ssog/cifar100/fixed_r4_nfe12.yaml --checkpoint <file.ckpt> \
   --indices 0 1 2 3 --query 7 7
@@ -87,7 +87,7 @@ PCA and t-SNE of the final representations of an SSoG model on CIFAR-100,
 coloured by class.
 
 ```bash
-sbatch scripts/supervised/visualization/visualize_ssog_embeddings.sh <model-config> <checkpoint> [output-dir]
+sbatch scripts/visualization/visualize_ssog_embeddings.sh <model-config> <checkpoint> [output-dir]
 python -m assets.visualizations.visualize_ssog_embeddings \
   --model-config <config.yaml> --checkpoint <file.ckpt> --output-dir artifacts/ssog_embeddings
 ```

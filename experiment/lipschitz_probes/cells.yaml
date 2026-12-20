@@ -1,0 +1,29 @@
+table: tab:lipschitz-probes
+cells:
+  continuous_dense:
+    family: dense_continuous
+    config: ssog/baselines/cifar100/dense_odevit_dim768_h12_nfe12.yaml
+  continuous_fixed:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+  continuous_steered:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe12.yaml
+  discrete_dense:
+    family: dense_discrete
+    config: ssog/baselines/cifar100/dense_vit_dim768_h12_depth12.yaml
+  discrete_fixed:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim768_h12_r4_depth12.yaml
+  discrete_steered:
+    family: discrete
+    config: ssog/discrete/cifar100/steered_dim768_h12_r4_depth12.yaml
+  looped_dense:
+    family: dense_looped
+    config: ssog/baselines/cifar100/bvit_dim768_h12_steps12.yaml
+  looped_fixed:
+    family: looped
+    config: ssog/looped_ssog/cifar100/fixed_dim768_h12_r4_depth12.yaml
+  looped_steered:
+    family: looped
+    config: ssog/looped_ssog/cifar100/steered_dim768_h12_r4_depth12.yaml

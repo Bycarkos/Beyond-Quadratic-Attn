@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /ssog/looped_ssog/imagenet/fixed_dim768_h12_r4_depth12@_global_
+  - _self_
+setup:
+  experiment:
+    pretrained_checkpoint_path: ~/checkpoints/SSOG-Paper/imagenet1k/imagenet-looped-ssog-dim768-h12-r4-depth12-seed42/299-imagenet-looped-ssog-dim768-h12-r4-depth12-seed42.pt.ckpt
+modeling:
+  family: looped

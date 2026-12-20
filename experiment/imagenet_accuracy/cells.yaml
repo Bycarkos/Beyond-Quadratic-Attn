@@ -1,0 +1,27 @@
+table: tab:ssog-imagenet-accuracy
+columns: [acc1, acc3, acc5]
+# Continuous MHA (63.04 / 79.04 / 83.40) has no training run; ImageNet dense ODE-ViT is not in this repository.
+cells:
+  continuous_ssog:
+    family: continuous
+    config: ssog/imagenet/fixed_r4_nfe12.yaml
+    paper: {acc1: 64.02, acc3: 80.25, acc5: 85.07}
+    train: [ssog/imagenet/fixed_r4_nfe12.yaml, ssog/imagenet/fixed_r4_nfe12_resume.yaml]
+  discrete_mha:
+    family: dense_discrete
+    config: ssog/baselines/imagenet/vit_b16_resume_raw_lr2e4.yaml
+    paper: {acc1: 76.6, acc3: 89.54, acc5: 92.38}
+    entry: main_classification_vit_baseline
+    train: [ssog/baselines/imagenet/vit_b16.yaml, ssog/baselines/imagenet/vit_b16_resume_e31_lr2e4.yaml, ssog/baselines/imagenet/vit_b16_resume_raw_lr2e4.yaml]
+  discrete_ssog:
+    family: discrete
+    config: ssog/discrete/imagenet/fixed_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 77.99, acc3: 90.59, acc5: 93.38}
+  looped_mha:
+    family: dense_looped
+    config: ssog/baselines/imagenet/bvit_b16_steps12.yaml
+    paper: {acc1: 73.72, acc3: 88.35, acc5: 91.9}
+  looped_ssog:
+    family: looped
+    config: ssog/looped_ssog/imagenet/fixed_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 73.37, acc3: 87.93, acc5: 91.65}

@@ -1,0 +1,43 @@
+table: tab:steering
+columns: [acc1, acc3, acc5]
+cells:
+  continuous_fixed_6:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe6.yaml
+    paper: {acc1: 70.34, acc3: 85.66, acc5: 90.35}
+  continuous_fixed_8:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe8.yaml
+    paper: {acc1: 72.27, acc3: 87.57, acc5: 91.63}
+  continuous_fixed_12:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+    paper: {acc1: 74.2, acc3: 88.45, acc5: 91.95}
+  continuous_steered_6:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe6.yaml
+    paper: {acc1: 70.51, acc3: 86.16, acc5: 90.59}
+  continuous_steered_8:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe8.yaml
+    paper: {acc1: 72.33, acc3: 86.93, acc5: 91.09}
+  continuous_steered_12:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe12.yaml
+    paper: {acc1: 71.32, acc3: 86.79, acc5: 91.19}
+  discrete_fixed:
+    family: discrete
+    config: ssog/discrete/cifar100/fixed_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 79.02, acc3: 90.34, acc5: 93.38}
+  discrete_steered:
+    family: discrete
+    config: ssog/discrete/cifar100/steered_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 82.4, acc3: 91.56, acc5: 93.16}
+  looped_fixed:
+    family: looped
+    config: ssog/looped_ssog/cifar100/fixed_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 80.3, acc3: 90.77, acc5: 93.39}
+  looped_steered:
+    family: looped
+    config: ssog/looped_ssog/cifar100/steered_dim768_h12_r4_depth12.yaml
+    paper: {acc1: 81.32, acc3: 90.84, acc5: 93.43}

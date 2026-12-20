@@ -1,0 +1,16 @@
+table: tab:appendix-imagenet
+columns: [acc1, epoch, acc5]
+cells:
+  dim_384:
+    family: continuous
+    config: ssog/imagenet/fixed_dim384_h6_r4_nfe12.yaml
+    paper: {acc1: 55.65, epoch: 245, acc5: 78.46}
+  dim_576:
+    family: continuous
+    config: ssog/imagenet/fixed_dim576_h9_r4_nfe12.yaml
+    paper: {acc1: 62.43, epoch: 273, acc5: 83.37}
+  dim_768:
+    family: continuous
+    config: ssog/imagenet/fixed_r4_nfe12.yaml
+    paper: {acc1: 64.02, epoch: 254, acc5: 84.45}
+    train: [ssog/imagenet/fixed_r4_nfe12.yaml, ssog/imagenet/fixed_r4_nfe12_resume.yaml]

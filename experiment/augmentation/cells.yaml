@@ -1,0 +1,15 @@
+table: tab:appendix-augmentation-scratch
+columns: [acc1]
+cells:
+  strong:
+    family: continuous
+    config: ssog/cifar100/fixed_r4_nfe12.yaml
+    paper: {acc1: 74.2}
+  moderate:
+    family: continuous
+    config: ssog/augmentation/cifar100/fixed_moderate.yaml
+    paper: {acc1: 73.1}
+  weak:
+    family: continuous
+    config: ssog/augmentation/cifar100/fixed_weak.yaml
+    paper: {acc1: 62.7}

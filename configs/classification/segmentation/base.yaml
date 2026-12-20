@@ -1,0 +1,34 @@
+# @package _global_
+# Document layout segmentation (main_segmentation_documents.py): fine-tuning of an ImageNet-1k backbone with a
+# ViTDet simple feature pyramid and a semantic head. Composed after the backbone config, so these values win.
+log_wandb: true
+setup:
+  hardware:
+    precision: 32-true
+  experiment:
+    epochs: 12
+    accumulation_steps: 1
+    log_every: 50
+    seed: 42
+    gradient_clip_val: 1.0
+    recover_from_checkpoint: false
+    resume_checkpoint_path: null
+  optimizer:
+    lr: 1e-4
+    weight_decay: 0.05
+    betas: [0.9, 0.999]
+    eps: 1e-8
+  scheduler:
+    type: cosine
+    warmup_epochs: 0.1
+    warmup_start_factor: 0.001
+    min_lr: 1e-6
+data:
+  collator:
+    train: {batch_size: 8, shuffle: true, num_workers: 4, pin_memory: true, drop_last: true, persistent_workers: true}
+    val: {batch_size: 8, shuffle: false, num_workers: 4, pin_memory: true, drop_last: false, persistent_workers: true}
+segmentation:
+  neck_channels: 256
+  head_channels: 128
+modeling:
+  backbone_autocast: bf16

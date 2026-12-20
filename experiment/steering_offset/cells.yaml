@@ -1,0 +1,15 @@
+table: tab:appendix-offset
+columns: [acc1, mu_abs_mean]
+cells:
+  offset_2:
+    family: continuous
+    config: ssog/cifar100/steered_r4_offset2.yaml
+    paper: {acc1: 73.05, mu_abs_mean: 0.529}
+  offset_4:
+    family: continuous
+    config: ssog/cifar100/steered_r4_offset4.yaml
+    paper: {acc1: 72.77, mu_abs_mean: 0.535}
+  offset_7:
+    family: continuous
+    config: ssog/cifar100/steered_r4_nfe12.yaml
+    paper: {acc1: 71.32, mu_abs_mean: 0.475}
