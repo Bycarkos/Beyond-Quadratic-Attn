@@ -13,7 +13,7 @@ aggregation of the paper's CSVs on the same grid, then the paper's value (full g
 
     python -m experiment.kernel_fairness.infer                                       # full grid, about 11 GPU-hours
     python -m experiment.kernel_fairness.infer --resolutions 224 768 1024 --batch-sizes 8 256
-    python -m experiment.kernel_fairness.infer --skip-benchmark --results experiments/SSOG/efficiency/kernels
+    python -m experiment.kernel_fairness.infer --skip-benchmark --results results/efficiency/kernels
 """
 
 import argparse

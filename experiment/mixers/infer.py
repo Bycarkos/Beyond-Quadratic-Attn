@@ -11,7 +11,7 @@ and the figure (improvement over dense by resolution, eager and compiled) in thi
 
     python -m experiment.mixers.infer
     python -m experiment.mixers.infer --resolutions 224 768 1024 --batch-sizes 8 256
-    python -m experiment.mixers.infer --skip-accuracy --skip-benchmark --results experiments/SSOG/efficiency/kernels
+    python -m experiment.mixers.infer --skip-accuracy --skip-benchmark --results results/efficiency/kernels
 """
 
 import argparse

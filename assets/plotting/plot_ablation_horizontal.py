@@ -26,7 +26,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 
-OUTPUT_DIR = Path("experiments/SSOG/figures/efficiency")
+OUTPUT_DIR = Path("results/figures/efficiency")
 
 COLORS = {"Continuous": "#D55E00", "Discrete": "#0072B2", "Looped": "#009E73"}
 MARKERS = {"Continuous": "o", "Discrete": "s", "Looped": "^"}

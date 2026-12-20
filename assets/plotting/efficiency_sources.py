@@ -3,7 +3,7 @@
 One folder per setting and variant, ``<results>/<setting>_<variant>/resolution_scaling.csv``, written by
 assets/benchmarking/benchmark_efficiency_resolution.py (one A40, FP16 autocast, 10 warm-up + 50 measured iterations,
 each model in its own process, both continuous models keeping only the final Euler state). The paper's runs are in
-experiments/SSOG/efficiency/kernels; experiment/efficiency/benchmark.py writes new ones in the same layout. Variants:
+results/efficiency/kernels; experiment/efficiency/benchmark.py writes new ones in the same layout. Variants:
 
   dense_default : dense attention, PyTorch's default SDPA dispatch (FlashAttention on the A40)
   dense_math    : dense attention forced to the unfused math kernel
@@ -14,7 +14,7 @@ experiments/SSOG/efficiency/kernels; experiment/efficiency/benchmark.py writes n
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KERNELS = ROOT / "experiments/SSOG/efficiency/kernels"
+KERNELS = ROOT / "results/efficiency/kernels"
 SETTINGS = ("odevit", "vit", "bvit")
 
 

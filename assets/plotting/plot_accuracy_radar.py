@@ -73,7 +73,7 @@ def main():
     ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.12), framealpha=0.9)
 
     fig.tight_layout()
-    output_dir = "experiments/SSOG/figures/efficiency"
+    output_dir = "results/figures/efficiency"
     import os
 
     os.makedirs(output_dir, exist_ok=True)

@@ -1,6 +1,6 @@
 # @package _global_
 # Dense-attention ODE-ViT baseline on CIFAR-100, matched to the SSOG reference
-# point (dim768, H12, NFE12) in experiments/SSOG/ablation_report.md section 4.
+# point (dim768, H12, NFE12).
 defaults:
   - /ssog/baselines/cifar100/dense_odevit_base@_global_
   - _self_

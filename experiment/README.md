@@ -43,4 +43,4 @@ Classification folders list their cells in `cells.yaml` (config, model family, p
 | fig:efficiency-pareto, fig:delta-improvement-stress-test, fig:efficiency-dual-axis-grid-all-batches | `efficiency` | | benchmark |
 
 Benchmarks run on one A40 in FP16; `--skip-benchmark` rebuilds their tables and figures from the shipped results in
-`experiments/SSOG/efficiency/kernels/`. Cells without a run are noted at the top of their `cells.yaml`.
+`results/efficiency/kernels/`. Cells without a run are noted at the top of their `cells.yaml`.

@@ -20,7 +20,7 @@ from assets.plotting.efficiency_sources import default_csvs
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CSVS = list(default_csvs().values())
-DEFAULT_OUTPUT = ROOT / "experiments/SSOG/figures/efficiency"
+DEFAULT_OUTPUT = ROOT / "results/figures/efficiency"
 DEFAULT_BATCHES = [8, 32, 64, 128, 256, 512]
 
 RESOLUTIONS = [224, 384, 512, 640, 768, 1024]

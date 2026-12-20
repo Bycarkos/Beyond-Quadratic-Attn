@@ -34,7 +34,7 @@ from models.token_mixers import TOKEN_MIXERS
 DIM, HEADS, PATCH = 768, 12, 16
 RESOLUTIONS = (224, 384, 512, 640, 768, 1024)
 MIXERS = ("dense", "ssog", "linear", "sepconv", "sepconvmm")
-OUTPUT = Path("experiments/SSOG/efficiency/kernels/mixer_operators.csv")
+OUTPUT = Path("results/efficiency/kernels/mixer_operators.csv")
 
 
 class Dense(nn.Module):

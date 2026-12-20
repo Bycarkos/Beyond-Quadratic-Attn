@@ -46,7 +46,7 @@ wandb login            # or: export WANDB_MODE=offline
 
 ## Supplementary material
 
-The interactive page is a single offline HTML file, `experiments/SSOG/supplementary/ssog_explorer.html`. It
+The interactive page is a single offline HTML file, `results/supplementary/ssog_explorer.html`. It
 needs the trained checkpoints.
 
 ```bash

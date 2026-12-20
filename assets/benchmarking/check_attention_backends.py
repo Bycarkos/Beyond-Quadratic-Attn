@@ -26,7 +26,7 @@ import assets.benchmarking.benchmark_efficiency_resolution as bench
 
 CONFIG = "configs/benchmarks/efficiency_odevit_ssog_isolated.yaml"
 SETTINGS = ("odevit", "vit", "bvit")
-OUTPUT = Path("experiments/SSOG/efficiency/kernels/equivalence.json")
+OUTPUT = Path("results/efficiency/kernels/equivalence.json")
 
 
 def logits(model, name, images, backend="default"):

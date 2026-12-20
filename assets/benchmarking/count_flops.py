@@ -26,7 +26,7 @@ from torch.utils.flop_counter import FlopCounterMode
 from assets.benchmarking import benchmark_efficiency_resolution as B
 
 CONFIG = "configs/benchmarks/efficiency_vit_ssog_isolated.yaml"
-OUTPUT = Path("experiments/SSOG/efficiency/flops/flops.csv")
+OUTPUT = Path("results/efficiency/flops/flops.csv")
 FAMILIES = ("odevit", "vit", "bvit")
 MIXERS = ("dense", "ssog")
 RESOLUTIONS = (224, 384, 512, 640, 768, 1024)

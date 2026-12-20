@@ -42,7 +42,7 @@ python -m assets.visualizations.build_supplementary --cifar-images 6 --imagenet-
 script, CIFAR-100, the local ImageNet validation shard, and the result files of
 `benchmarking/`, `analysis/` and `eval_patch_size.py`.
 
-**Writes** `experiments/SSOG/supplementary/ssog_explorer.html` (about 10 MB).
+**Writes** `results/supplementary/ssog_explorer.html` (about 10 MB).
 Open that file; `supplementary/explorer_template.html` is only the template
 and shows a message pointing to the built file.
 

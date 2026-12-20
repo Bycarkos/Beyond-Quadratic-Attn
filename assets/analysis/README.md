@@ -46,7 +46,7 @@ python -m assets.analysis.analyze_attention_sinks --only "Discrete/imagenet/MHA"
 ImageNet validation shard. About one minute for all ten models on one A40;
 much slower on CPU.
 
-**Writes** `experiments/SSOG/attention_sinks/per_layer.csv` and `summary.csv`.
+**Writes** `results/attention_sinks/per_layer.csv` and `summary.csv`.
 `--only` overwrites both files with just the selected models. The supplementary page reads `summary.csv`.
 
 **Expected results** (512 images): the ImageNet ViT-B baseline shows a clear

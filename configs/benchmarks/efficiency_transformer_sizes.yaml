@@ -68,4 +68,4 @@ benchmark:
   profile_flops: false
 
 output:
-  directory: experiments/SSOG/efficiency/kernels/sizes
+  directory: results/efficiency/kernels/sizes

@@ -23,8 +23,8 @@ import matplotlib.pyplot as plt
 from assets.plotting.efficiency_sources import KERNELS, compiled_csvs, default_csvs
 
 ROOT = Path(__file__).resolve().parents[2]
-FLOPS_CSV = ROOT / "experiments/SSOG/efficiency/flops/flops.csv"
-DEFAULT_OUTPUT = ROOT / "experiments/SSOG/figures/efficiency"
+FLOPS_CSV = ROOT / "results/efficiency/flops/flops.csv"
+DEFAULT_OUTPUT = ROOT / "results/figures/efficiency"
 
 RESOLUTIONS = [224, 384, 512, 640, 768, 1024]
 BATCHES = [8, 32, 64, 128, 256, 512]

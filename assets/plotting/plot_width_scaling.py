@@ -13,7 +13,7 @@ import matplotlib.ticker as ticker
 
 from assets.plotting.plot_ablation_horizontal import GRID, MUTED, configure_style
 
-OUTPUT = Path("experiments/SSOG/figures/efficiency")
+OUTPUT = Path("results/figures/efficiency")
 WIDTHS = (384, 576, 768)
 MHA_COLOR, SSOG_COLOR = "#D55E00", "#0072B2"  # Okabe-Ito, as in efficiency_delta_by_resolution
 INK = "black"

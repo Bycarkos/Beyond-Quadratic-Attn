@@ -8,7 +8,7 @@ each operator's best batch size, next to the same aggregation of the paper's CSV
 
     python -m experiment.efficiency.infer                                        # full grid, about 8 GPU-hours
     python -m experiment.efficiency.infer --resolutions 224 768 1024 --batch-sizes 8 256
-    python -m experiment.efficiency.infer --skip-benchmark --results experiments/SSOG/efficiency/kernels
+    python -m experiment.efficiency.infer --skip-benchmark --results results/efficiency/kernels
 """
 
 import argparse

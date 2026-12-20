@@ -13,4 +13,4 @@ evaluation:
   geometry: [token, image]
   batch_size: 128
   num_workers: 8
-  output_dir: experiments/SSOG/patch_size_eval/cifar100
+  output_dir: results/patch_size_eval/cifar100

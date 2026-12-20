@@ -43,7 +43,7 @@ from models.DiscreteSSOGViT import DiscreteSSOG_ViT
 from models.MatchedViT import MatchedBViT, MatchedViT
 from models.SSOGViT import SSOGAttention
 
-OUTPUT_DIR = Path("experiments/SSOG/attention_sinks")
+OUTPUT_DIR = Path("results/attention_sinks")
 CKPT = Path("~/checkpoints/SSOG-Paper").expanduser()
 
 # (label, dataset, operator, config, evaluation.model, checkpoint or None = best)

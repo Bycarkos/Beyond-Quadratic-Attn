@@ -29,7 +29,7 @@ configs/classification/    Hydra configs for every experiment (see below)
 configs/benchmarks/        efficiency benchmark configs
 scripts/                   Slurm launchers (scripts/common.sh is shared setup)
 assets/                    benchmarks, analyses, figures, supplementary page
-experiments/SSOG/          result files behind the paper's figures and tables
+results/                   result files behind the paper's figures and tables
 ```
 
 `experiment/README.md` maps every table and figure of the paper to the commands
@@ -120,10 +120,10 @@ models in one process contaminates memory and throughput readings.
 
 | Result files | Produced by |
 |---|---|
-| `experiments/SSOG/efficiency/kernels/` | `experiment/efficiency/benchmark.py`, `experiment/mixers/infer.py` |
-| `experiments/SSOG/efficiency/flops/` | `assets/benchmarking/count_flops.py` |
-| `experiments/SSOG/patch_size_eval/cifar100/`, `experiments/SSOG/attention_sinks/` | `eval_patch_size.py`, `assets/analysis/analyze_attention_sinks.py`; read by the supplementary page |
-| `experiments/SSOG/imagenet_results_2026-09-21.json` | collected ImageNet runs |
+| `results/efficiency/kernels/` | `experiment/efficiency/benchmark.py`, `experiment/mixers/infer.py` |
+| `results/efficiency/flops/` | `assets/benchmarking/count_flops.py` |
+| `results/patch_size_eval/cifar100/`, `results/attention_sinks/` | `eval_patch_size.py`, `assets/analysis/analyze_attention_sinks.py`; read by the supplementary page |
+| `results/imagenet_results_2026-09-21.json` | collected ImageNet runs |
 
 The interactive supplementary page (`python -m assets.visualizations.build_supplementary`) needs the trained
 checkpoints; see `Reproducibility.md`.

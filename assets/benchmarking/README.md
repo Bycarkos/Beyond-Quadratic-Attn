@@ -52,7 +52,7 @@ silently drop the attention FLOPs.
 python -m assets.benchmarking.count_flops
 ```
 
-**Writes** `experiments/SSOG/efficiency/flops/flops.csv`.
+**Writes** `results/efficiency/flops/flops.csv`.
 
 **Expected results:** the dense discrete model at 224 px is 35.13 GFLOPs,
 matching the analytic ViT-B/16 count. SSoG saves 19% of whole-model FLOPs at

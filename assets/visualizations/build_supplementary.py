@@ -4,7 +4,7 @@
 Read-only with respect to the code base: loads existing checkpoints through
 eval_patch_size.build_model and existing result files, and writes
 
-  experiments/SSOG/supplementary/ssog_explorer.html
+  results/supplementary/ssog_explorer.html
 
 Contents embedded as JSON:
   * validation images (JPEG, 224px) with class names;
@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "supplementary/explorer_template.html"
 KERNEL_JS = HERE / "supplementary/kernel.js"
-OUTPUT = ROOT / "experiments/SSOG/supplementary/ssog_explorer.html"
+OUTPUT = ROOT / "results/supplementary/ssog_explorer.html"
 
 # key: (dataset, label, config, evaluation.model, checkpoint or None, kind)
 MODELS = {
@@ -221,7 +221,7 @@ def results_data():
     patch = {}
     for model in ("continuous", "discrete", "looped"):
         for prefix in ("", "dense_"):
-            for r in read_csv(f"experiments/SSOG/patch_size_eval/cifar100/{prefix}{model}.csv"):
+            for r in read_csv(f"results/patch_size_eval/cifar100/{prefix}{model}.csv"):
                 patch.setdefault(model, {}).setdefault(("MHA" if prefix else "SSoG") + ("" if r["geometry"] == "token" else " rescaled"), {})[
                     int(r["patch_size"])] = float(r["acc_1"])
     return {
@@ -231,12 +231,12 @@ def results_data():
                        "flops_model": [flops["model"][r] for r in delta.RESOLUTIONS],
                        "flops_attention": [flops["attention"][r] for r in delta.RESOLUTIONS]},
         "flops": [{k: (float(v) if k.endswith("gflops") else v) for k, v in r.items()}
-                  for r in read_csv("experiments/SSOG/efficiency/flops/flops.csv")],
+                  for r in read_csv("results/efficiency/flops/flops.csv")],
         "patch": patch,
         "width": {k: {"mha_params": v[0], "ssog_params": v[1], "mha_acc": v[2], "ssog_acc": v[3]}
                   for k, v in width.DATA.items()},
         "ablation": [{"title": t, "xs": xs, "series": s} for _, t, xs, s in ablation.PANELS],
-        "sinks": read_csv("experiments/SSOG/attention_sinks/summary.csv"),
+        "sinks": read_csv("results/attention_sinks/summary.csv"),
     }
 
 

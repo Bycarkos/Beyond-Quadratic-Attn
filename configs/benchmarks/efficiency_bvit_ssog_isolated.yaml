@@ -23,4 +23,4 @@ benchmark:
   profile_flops: false
 
 output:
-  directory: experiments/SSOG/efficiency/bvit_ssog_isolated
+  directory: results/efficiency/bvit_ssog_isolated

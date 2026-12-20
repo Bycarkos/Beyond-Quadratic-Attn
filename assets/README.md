@@ -35,10 +35,10 @@ matplotlib, scienceplots, torchdiffeq, datasets).
 
 | Folder | Hardware | Reads | Writes |
 |---|---|---|---|
-| `analysis/` | GPU recommended (CPU works, slowly) | checkpoints, validation images | `experiments/SSOG/attention_sinks/` |
-| `benchmarking/` | GPU (except `count_flops.py`, CPU) | `configs/benchmarks/*.yaml` | `experiments/SSOG/efficiency/` |
-| `plotting/` | CPU | result CSVs | `experiments/SSOG/figures/efficiency/` |
-| `visualizations/` | CPU or GPU | checkpoints, results | `experiments/SSOG/supplementary/`, `artifacts/` |
+| `analysis/` | GPU recommended (CPU works, slowly) | checkpoints, validation images | `results/attention_sinks/` |
+| `benchmarking/` | GPU (except `count_flops.py`, CPU) | `configs/benchmarks/*.yaml` | `results/efficiency/` |
+| `plotting/` | CPU | result CSVs | `results/figures/efficiency/` |
+| `visualizations/` | CPU or GPU | checkpoints, results | `results/supplementary/`, `artifacts/` |
 
 Paths inside the scripts are relative to the repository root. Checkpoints are
 located through the training configs (`modeling.checkpoint_path`) or through
@@ -53,5 +53,5 @@ supplementary visualizations have their own launchers in `scripts/visualization/
 ## A note on benchmark data
 
 The efficiency numbers of the paper come from benchmarks that measure each model alone in its own process
-(`configs/benchmarks/efficiency_*_isolated.yaml`), stored in `experiments/SSOG/efficiency/kernels/`. Measuring
+(`configs/benchmarks/efficiency_*_isolated.yaml`), stored in `results/efficiency/kernels/`. Measuring
 several models in one process contaminates memory and throughput readings.

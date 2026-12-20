@@ -7,7 +7,7 @@ import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "experiments/SSOG/figures/efficiency"
+DEFAULT_OUTPUT = ROOT / "results/figures/efficiency"
 
 FAMILY_LABELS = {"odevit": "ODEViT", "vit": "ViT", "bvit": "bViT"}
 OPERATOR_MARKERS = {"dense": "o", "ssog": "^"}

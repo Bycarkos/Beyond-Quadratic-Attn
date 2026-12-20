@@ -3,7 +3,7 @@
 Each (setting, variant) runs assets/benchmarking/benchmark_efficiency_resolution.py in its own process, with both
 continuous models keeping only the final Euler state, into ``<results>/<setting>_<variant>/resolution_scaling.csv``
 (the layout of assets/plotting/efficiency_sources.py). The paper's runs (one A40) are in
-experiments/SSOG/efficiency/kernels; ``--skip-benchmark --results experiments/SSOG/efficiency/kernels`` recomputes
+results/efficiency/kernels; ``--skip-benchmark --results results/efficiency/kernels`` recomputes
 the paper's numbers from them.
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from assets.plotting.efficiency_sources import KERNELS, csv_for, sizes_csv
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "experiments/SSOG/efficiency/kernels"
+RESULTS = ROOT / "results/efficiency/kernels"
 RESOLUTIONS = [224, 384, 512, 640, 768, 1024]
 BATCHES = [8, 32, 64, 128, 256, 512]
 SETTINGS = {"odevit": "Continuous", "vit": "Discrete", "bvit": "Looped"}
@@ -41,7 +41,7 @@ def add_arguments(parser, resolutions=RESOLUTIONS, batches=BATCHES):
     parser.add_argument("--batch-sizes", type=int, nargs="+", default=batches)
     parser.add_argument("--results", type=Path, default=RESULTS, help="folder of the benchmark CSVs")
     parser.add_argument("--skip-benchmark", action="store_true",
-                        help="only aggregate the CSVs already in --results (e.g. experiments/SSOG/efficiency/kernels)")
+                        help="only aggregate the CSVs already in --results (e.g. results/efficiency/kernels)")
 
 
 def benchmark(config: str, output_dir: Path, resolutions, batch_sizes, *extra):

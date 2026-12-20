@@ -13,7 +13,7 @@ Okabe–Ito colours (SSoG blue `#0072B2`, dense attention vermillion `#D55E00`,
 looped setting green `#009E73`). Change the style there and every figure that
 imports it follows.
 
-Output folder: `experiments/SSOG/figures/efficiency/`.
+Output folder: `results/figures/efficiency/`.
 
 ## Efficiency
 

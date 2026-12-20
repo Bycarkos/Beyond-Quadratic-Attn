@@ -23,4 +23,4 @@ benchmark:
   profile_flops: false
 
 output:
-  directory: experiments/SSOG/efficiency/vit_sepconvmm_isolated
+  directory: results/efficiency/vit_sepconvmm_isolated
