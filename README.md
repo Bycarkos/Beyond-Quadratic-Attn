@@ -34,6 +34,15 @@ spread, so a window can be wide horizontally and narrow vertically.
 **A head** mixes R atoms with weights $\lambda_r$ that sum to 1, $K = \sum_{r=1}^{R} \lambda_r\, a^{(y)}_r \otimes a^{(x)}_r$.
 Two to four atoms per head are enough: an 8-atom head effectively uses only about 3.4 of them.
 
+<p align="center"><img src="assets/readme/ssog_teaser.svg" width="760" alt="Dense attention scores the query against every patch; SSoG mixes a few Gaussian windows placed at learned offsets"></p>
+
+*In one picture. Left: dense attention scores the query (blue) against every patch. Right: SSoG mixes a few
+Gaussian windows placed at learned offsets μ (orange) from the query.*
+
+<p align="center"><img src="assets/readme/ssog_mixture.svg" width="740" alt="Three Gaussian atoms weighted by lambda add up to the head's kernel"></p>
+
+*A toy head with R = 3: each atom is one Gaussian window, and their weights λ add up to the head's kernel.*
+
 **Separable.** The kernel is applied as two thin passes over the values $V$ on the patch grid, one along columns and
 one along rows, and the N × N matrix is never formed:
 

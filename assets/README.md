@@ -8,6 +8,7 @@ assets/
   analysis/        post-hoc analysis of trained checkpoints (attention sinks)
   benchmarking/    throughput, memory and FLOP measurements
   plotting/        paper figures (PDF + PNG)
+  readme/          figures of the top-level README
   visualizations/  qualitative visualizations and the interactive supplementary page
 ```
 
