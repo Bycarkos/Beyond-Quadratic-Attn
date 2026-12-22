@@ -4,5 +4,14 @@ defaults:
   - /ssog/base_imagenet@_global_
   - _self_
 setup:
+  experiment:
+    # 64 images/GPU * 4 GPUs * 2 accumulation steps = effective batch 512 (2502 optimizer steps per epoch),
+    # as logged in the W&B config of the paper's run.
+    accumulation_steps: 2
   wandb:
     name: imagenet-fixed-r4-nfe12
+
+data:
+  collator:
+    train:
+      num_workers: 8

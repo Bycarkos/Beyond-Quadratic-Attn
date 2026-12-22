@@ -223,7 +223,6 @@ results/                   measurements shipped with the paper
 | `results/efficiency/kernels/` | `experiment/efficiency/benchmark.py`, `experiment/mixers/infer.py` |
 | `results/efficiency/flops/` | `assets/benchmarking/count_flops.py` |
 | `results/patch_size_eval/cifar100/`, `results/attention_sinks/` | `eval_patch_size.py`, `assets/analysis/analyze_attention_sinks.py`; read by the explorer page |
-| `results/imagenet_results_2026-09-21.json` | collected ImageNet runs |
 
 [Reproducibility.md](Reproducibility.md) covers the shared setup, the explorer page and the resumed runs;
 [assets/README.md](assets/README.md) and the README in each `assets/` subfolder document every script there.
