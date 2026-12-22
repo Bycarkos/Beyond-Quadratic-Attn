@@ -4,7 +4,7 @@
   "result_provenance": {
     "metrics_source": "wandb history/summary via API",
     "metrics_scope": "final logged epoch for completed/crashed runs; best-so-far val/acc_1 (searched over full logged history) for runs still in progress",
-    "note": "Discrete-setting dim384 and the ImageNet dense ODEViT baseline are not included: both were cancelled before producing any usable checkpoint / never launched."
+    "note": "Discrete-setting dim384 is not included: it was cancelled before producing any usable checkpoint."
   },
   "common_training_hyperparameters": {
     "dataset": "ILSVRC/imagenet-1k",

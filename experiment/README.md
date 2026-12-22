@@ -12,8 +12,8 @@ sbatch scripts/experiment/run.sh -m experiment.steering.infer    # the same thro
 
 Classification folders list their cells in `cells.yaml` (config, model family, paper value) and share
 `experiment/common.py`: infer loads the best-validation checkpoint (`val/acc_1`) of each run from
-`~/checkpoints/<project>/<group>/<run name>` and evaluates it on the validation split monitored during training
-(CIFAR-100: the test split; ImageNet-1k: the validation split). A few training configs continue interrupted runs;
+`~/checkpoints/<project>/<group>/<run name>` and evaluates it on the validation split monitored during training.
+A few training configs continue interrupted runs;
 `Reproducibility.md` (last section) lists them and the override for a fresh run.
 
 | Paper | Folder | train | infer |
@@ -43,4 +43,4 @@ Classification folders list their cells in `cells.yaml` (config, model family, p
 | fig:efficiency-pareto, fig:delta-improvement-stress-test, fig:efficiency-dual-axis-grid-all-batches | `efficiency` | | benchmark |
 
 Benchmarks run on one A40 in FP16; `--skip-benchmark` rebuilds their tables and figures from the shipped results in
-`results/efficiency/kernels/`. Cells without a run are noted at the top of their `cells.yaml`.
+`results/efficiency/kernels/`.

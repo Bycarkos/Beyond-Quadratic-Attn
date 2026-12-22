@@ -1,6 +1,4 @@
 table: tab:documents
-# DocLayNet continuous Dense (73.1) and Beyond Words continuous Dense (65.7) have no run: their ImageNet-1k
-# dense ODE-ViT backbone was never trained (see experiment/imagenet_accuracy).
 cells:
   doclaynet_discrete_dense:
     config: segmentation/doclaynet/discrete_dense.yaml

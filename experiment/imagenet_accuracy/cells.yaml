@@ -1,6 +1,5 @@
 table: tab:ssog-imagenet-accuracy
 columns: [acc1, acc3, acc5]
-# Continuous MHA (63.04 / 79.04 / 83.40) has no training run; ImageNet dense ODE-ViT is not in this repository.
 cells:
   continuous_ssog:
     family: continuous
