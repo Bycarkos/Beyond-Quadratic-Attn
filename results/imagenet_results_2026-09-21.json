@@ -83,7 +83,7 @@
         "recurrent": true
       },
       "validation_metrics": {
-        "epoch": 180,
+        "epoch": 300,
         "accuracy_top_1": 0.7371799945831299,
         "accuracy_top_3": 0.8834599852561951,
         "accuracy_top_5": 0.9190000295639038,
